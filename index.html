@@ -163,6 +163,12 @@ h2{font-size:15px;margin:0 0 10px;letter-spacing:.6px;text-transform:uppercase;c
 .acm-xc label{margin-top:10px;font-size:13px}
 .am-msg{display:none;margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(251,113,133,.15);color:var(--bad);font-size:13px}.am-msg.show{display:block}
 .dbn{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0 0;padding:10px 14px;border-radius:14px;background:rgba(217,119,6,.12);border:1px solid rgba(217,119,6,.35);font-size:14px}.dbn button{border:0;background:none;color:#b45309;font:inherit;font-weight:700;cursor:pointer;padding:4px 0}[data-theme=dark] .dbn button{color:#fbbf24}
+.ob-st{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;margin-top:8px;background:var(--bg2)}
+.ob-st.on{border-color:#2b78cf;box-shadow:0 2px 10px rgba(43,120,207,.12)}
+.ob-n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:13px;font-weight:700;background:rgba(100,116,139,.18);color:var(--mute)}
+.ob-st.done .ob-n{background:rgba(22,163,74,.15);color:#16a34a}
+.ob-st.on .ob-n{background:linear-gradient(135deg,#2b78cf,#1b5aa8);color:#fff}
+.ob-tx{flex:1;min-width:0}.ob-tx b{display:block;font-size:14.5px}.ob-tx small{color:var(--mute);font-size:12.5px}
 .acm-bd{position:fixed;inset:0;z-index:35;background:rgba(3,8,22,.55);opacity:0;pointer-events:none;transition:opacity .3s}
 body:has(.acm.open) .acm-bd{opacity:1;pointer-events:auto}
 .acm-h{padding:14px 12px 14px 14px}.acm-h b{font-size:16px}.acm-h small{font-size:14px}
@@ -380,7 +386,7 @@ details.nota .in{padding:0 14px 14px;color:var(--mute);font-size:13px;line-heigh
 .themebtn,.sw{-webkit-tap-highlight-color:transparent;user-select:none;outline:none}
 .themebtn{position:absolute;top:18px;right:22px;z-index:6;width:140px;height:46px;white-space:nowrap;text-align:center;transition:none!important;transform:none!important;filter:none!important}
 .themebtn:hover,.themebtn:active,.themebtn:focus,.sw:hover,.sw:active,.sw:focus{transform:none!important;filter:none!important;outline:none}
-.hd{position:relative;margin:0 -16px;padding:22px 22px 26px;color:#fff;overflow:hidden;border-radius:0 0 28px 28px;background:linear-gradient(100deg,#164a85 0%,#25639f 58%,#3883c0 100%);min-height:178px}
+.hd{position:relative;margin:-16px -16px 0;padding:22px 22px 26px;color:#fff;overflow:hidden;border-radius:0 0 28px 28px;background:linear-gradient(100deg,#164a85 0%,#25639f 58%,#3883c0 100%);min-height:178px}
 .hd-img{position:absolute;right:0;bottom:0;height:100%;width:auto;max-width:64%;object-fit:cover;object-position:right bottom;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 24%),linear-gradient(to bottom,transparent 0,#000 14%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 24%),linear-gradient(to bottom,transparent 0,#000 14%);mask-composite:intersect}
 .hd-leaf{position:absolute;left:0;top:0;width:100px;height:auto;-webkit-mask-image:linear-gradient(to right,#000 55%,transparent),linear-gradient(to bottom,#000 55%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,#000 55%,transparent),linear-gradient(to bottom,#000 55%,transparent);mask-composite:intersect}
 .hd-in{position:relative;z-index:2}
@@ -740,11 +746,26 @@ function panelOwner(){
   if(!m.length)h=`<div class="panel"><div class="empty">Aún no tienes reservas. Toca Reservar para pedir tu primer espacio.</div></div>`;
   return h;
 }
+function obCard(){
+  if(S.obx&&!S.obOpen)return '';
+  const st=[
+    {n:'Datos del edificio',d:'Ponle nombre a tu edificio para que los propietarios sepan dónde están.',ok:!!(edif.nombre&&edif.nombre.trim()&&edif.nombre!='Mi edificio'),t:'edificio',a:'Completar datos del edificio'},
+    {n:'Espacios comunes',d:'Revisa piscina, parrilla y los demás. Ajusta horarios y tarifas.',ok:areas.some(a=>a.nombre.trim().toLowerCase()!='piscina'),t:'areas',a:'Revisar espacios'},
+    {n:'Propietarios con acceso',d:'Crea las claves de acceso y envíalas por WhatsApp.',ok:Object.keys(cuentas).length>0,t:'acc',a:'Dar accesos'},
+    {n:'Primera reserva',d:'Cuando alguien reserve, la verás en el calendario y aquí.',ok:reservas.some(r=>r.estado=='aprobada'),t:'cal',a:'Ver el calendario'}
+  ];
+  const done=st.filter(s=>s.ok).length,cur=st.find(s=>!s.ok);
+  if(done==4&&!S.obOpen)return '';
+  return `<div class="panel ob"><h2>Primeros pasos</h2><div class="meta">${cur?`Configura tu edificio en 4 pasos. Vas por el paso ${st.indexOf(cur)+1} de 4.`:'Tu edificio ya está configurado.'}</div>`+
+    st.map((s,i)=>`<div class="ob-st${s.ok?' done':s==cur?' on':''}"><span class="ob-n">${s.ok?'✓':i+1}</span><span class="ob-tx"><b>${s.n}</b><small>${s.ok?'Listo':s.d}</small></span></div>`).join('')+
+    (cur?`<button class="btn" data-t="${cur.t}" style="margin-top:12px">${cur.a}</button>`:`<div class="ok" style="margin-top:12px"><b>¡Todo listo!</b> Los propietarios ya pueden reservar.</div>`)+
+    `<button class="btn sec" data-obx style="margin-top:8px">Continuar después</button></div>`;
+}
 function panelAdmin(){
   const pa=reservas.filter(porAprobar).sort(byFecha),esp=reservas.filter(sinComp).sort(byFecha),ap=reservas.filter(r=>r.estado=='aprobada'&&r.fecha>=hoy()).sort(byFecha);
   const his=reservas.filter(r=>!(r.estado=='pendiente'||(r.estado=='aprobada'&&r.fecha>=hoy()))).sort(byFecha);
   const L=r=>row(r)+`<div>${badge(r.estado,r)}</div></div>`;
-  let h=`<div class="panel"><h2>Por aprobar (${pa.length})</h2>${pa.length?pa.map(reqCard).join(''):'<div class="empty">No hay solicitudes por aprobar.</div>'}</div>`;
+  let h=obCard()+`<div class="panel"><h2>Por aprobar (${pa.length})</h2>${pa.length?pa.map(reqCard).join(''):reservas.length?'<div class="empty">No hay solicitudes por aprobar.</div>':'<div class="empty">Cuando un propietario pida un espacio, su solicitud aparecerá aquí para que la apruebes o rechaces.</div>'}</div>`;
   if(esp.length)h+=`<div class="panel"><h2>Esperando comprobante (${esp.length})</h2><div class="meta" style="margin-bottom:6px">El horario está retenido. Si el propietario no sube el comprobante a tiempo, se libera solo.</div>${esp.map(reqCard).join('')}</div>`;
   h+=`<div class="panel"><h2>Próximas reservas aprobadas</h2>${ap.length?ap.slice(0,5).map(L).join(''):'<div class="empty">No hay reservas aprobadas por venir.</div>'}</div>`;
   h+=`<button class="btn sec hisb" data-his>${S.his?'Ocultar historial':'Ver historial ('+his.length+')'}</button>`;
@@ -875,7 +896,7 @@ function adminTab(){
     <div style="margin-top:10px"><button class="btn" id="e_save">Guardar lista</button></div>`)+
     ac('pago','Datos de pago',`<div class="meta">Los propietarios los ven al pagar su reserva.</div><div class="row" style="margin-top:10px">${nm('Yape o Plin','yape','',0,0,'999 999 999')}${nm('Titular','titular')}</div><div class="row" style="margin-top:10px">${nm('Banco','banco')}${nm('Cuenta o CCI','cuenta')}</div>`)+
     ac('reglas','Reglas de reserva',`<div class="row3">${nm('Anticipación (días)','antic','number',1,365)}${nm('Cancelar hasta (h antes)','cancelH','number',0,168)}${nm('Reservas por depto.','maxAct','number',1,20)}</div><div class="row" style="margin-top:10px">${nm('Horas para subir el comprobante','retenH','number',1,72)}</div><div class="meta" style="margin-top:10px">Los cambios se guardan al escribir.</div>`)+
-    `</div>`;
+    `</div><div style="margin-top:12px"><button class="btn sec sm" data-ob>Ver la guía de primeros pasos</button></div>`;
   }else{
     h+=`<div class="panel"><div class="ph-r"><h2>Espacios (${areas.length})</h2><button class="btn sm" id="nueva">+ Nuevo espacio</button></div>${areas.length?areas.map(a=>`<div class="item tap" data-edit="${a.id}" role="button" tabindex="0"><div class="left"><div class="thumb">${scene(a)}</div><div><b>${a.nombre}</b><div class="meta">${hh(a.desde)} a ${hh(a.hasta)} · ${usoTxt(a)} · ${tarTxt(a)}</div></div></div><span class="chev">${ICO.chev}</span></div>`).join(''):'<div class="empty">Aún no hay espacios. Crea el primero para que los propietarios puedan reservar.<div style="margin-top:12px"><button class="btn" id="nueva2">Crear el primer espacio</button></div></div>'}</div>`;
   }
@@ -1238,6 +1259,8 @@ function render(){
     const rd=new FileReader();rd.onload=()=>{if(f.type.startsWith('image')){const im=new Image();im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);fin(c.toDataURL('image/jpeg',.85),'image/jpeg')};im.src=rd.result}else fin(rd.result,f.type)};rd.readAsDataURL(f)});
   q('[data-his]',e=>e.onclick=()=>{S.his=!S.his;render()});
   q('[data-dbx]',e=>e.onclick=ev=>{ev.stopPropagation();S.dbx=1;render()});
+  q('[data-obx]',e=>e.onclick=ev=>{ev.stopPropagation();S.obx=1;S.obOpen=0;render()});
+  q('[data-ob]',e=>e.onclick=ev=>{ev.stopPropagation();S.obx=0;S.obOpen=1;S.tab='panel';render()});
   const fda=$('#f_delask');if(fda)fda.onclick=()=>{S.fdel=true;render()};
   const fdn=$('#f_delno');if(fdn)fdn.onclick=()=>{S.fdel=false;render()};
   const sale=(e,cls,fn)=>{const el=e.closest('.req');if(!el||el.classList.contains('out')){fn();return}
