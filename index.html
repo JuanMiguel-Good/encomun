@@ -95,6 +95,7 @@ h2{font-size:15px;margin:0 0 10px;letter-spacing:.6px;text-transform:uppercase;c
 .pwd-check.ok{color:var(--ok)}
 .pwd-check.ok i{background:var(--ok);border-color:var(--ok)}
 .pwd-check.ok i::after{content:'✓';position:absolute;left:3px;top:-2px;color:#fff;font-size:13px;font-weight:700}
+.pwd-tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.pwd-tools .btn{flex:1;min-width:180px}
 .psum{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--bg2)}
 .pav{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#2b78cf,#1b5aa8);color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px;flex:none}
 .pin{flex:1;min-width:0}.pin b{display:block;font-size:16px}.pin small{color:var(--mute);font-size:13px}
@@ -809,6 +810,7 @@ function login(){
 </div></div></div>`;
 }
 const attrTxt=s=>String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function generarClaveSegura(){const grupos=['ABCDEFGHJKLMNPQRSTUVWXYZ','abcdefghijkmnopqrstuvwxyz','23456789'],todos=grupos.join(''),bytes=new Uint32Array(14);crypto.getRandomValues(bytes);const chars=grupos.map((g,i)=>g[bytes[i]%g.length]);for(let i=chars.length;i<bytes.length;i++)chars.push(todos[bytes[i]%todos.length]);for(let i=chars.length-1;i>0;i--){const j=bytes[i]%(i+1);[chars[i],chars[j]]=[chars[j],chars[i]]}return chars.join('')}
 function claveChecklist(clave,repetida){const reglas=[
   ['Al menos 8 caracteres',clave.length>=8],
   ['Incluye al menos una letra',/[A-Za-z]/.test(clave)],
@@ -817,7 +819,7 @@ function claveChecklist(clave,repetida){const reglas=[
 ];return `<div class="pwd-checks" id="c_checks" aria-live="polite">${reglas.map(([texto,ok])=>`<div class="pwd-check${ok?' ok':''}"><i aria-hidden="true"></i><span>${texto}</span></div>`).join('')}</div>`}
 function cambio(){
   return `<div class="panel login"><h2>Crea tu contraseña</h2><div class="meta">Ingresaste con una clave temporal. Define una contraseña propia para continuar.</div>
-  <div id="cform"><label>Nueva contraseña</label><input id="c_1" type="password" value="${attrTxt(S.cp1)}" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="new-password"><label>Repite la contraseña</label><input id="c_2" type="password" value="${attrTxt(S.cp2)}" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="new-password">${claveChecklist(S.cp1,S.cp2)}
+  <div id="cform"><label>Nueva contraseña</label><input id="c_1" type="password" value="${attrTxt(S.cp1)}" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="new-password"><div class="pwd-tools"><button class="btn sec" id="c_generate" type="button">Generar y mostrar</button><button class="btn sec" id="c_show" type="button">Mostrar</button></div><label>Repite la contraseña</label><input id="c_2" type="password" value="${attrTxt(S.cp2)}" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="new-password">${claveChecklist(S.cp1,S.cp2)}
   ${S.lmsg?`<div class="alert">${S.lmsg}</div>`:''}<div style="margin-top:14px"><button class="btn" id="c_go" style="width:100%;padding:14px" type="button">Guardar y continuar</button></div></div></div>`;
 }
 function formArea(){
@@ -1267,6 +1269,8 @@ function render(){
   const actualizarChecks=()=>{const checks=$('#c_checks');if(checks)checks.outerHTML=claveChecklist(c1?c1.value:'',c2?c2.value:'')};
   if(c1)c1.oninput=()=>{S.cp1=c1.value;actualizarChecks()};
   if(c2)c2.oninput=()=>{S.cp2=c2.value;actualizarChecks()};
+  const cg=$('#c_generate');if(cg)cg.onclick=()=>{const p=generarClaveSegura();S.cp1=p;S.cp2=p;if(c1)c1.value=p;if(c2)c2.value=p;if(c1)c1.type='text';if(c2)c2.type='text';const cs=$('#c_show');if(cs)cs.textContent='Ocultar';actualizarChecks()};
+  const cs=$('#c_show');if(cs)cs.onclick=()=>{const visible=c1&&c1.type=='text';if(c1)c1.type=visible?'password':'text';if(c2)c2.type=visible?'password':'text';cs.textContent=visible?'Mostrar':'Ocultar'};
   const cf=$('#c_go');if(cf)cf.onclick=async()=>{const p1=$('#c_1').value.trim(),p2=$('#c_2').value.trim();S.cp1=p1;S.cp2=p2;
     const vm=validarClaveNueva(p1);if(vm){S.lmsg=vm;render();return}
     if(p1!==p2){S.lmsg='Las contraseñas no coinciden.';render();return}
