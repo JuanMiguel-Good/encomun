@@ -89,18 +89,6 @@ h2{font-size:15px;margin:0 0 10px;letter-spacing:.6px;text-transform:uppercase;c
 .pst.d{color:#64748b}.copt.danger b{color:#dc2626}.copt.danger{border-color:rgba(220,38,38,.35)}
 .btn.bad[disabled]{opacity:.45;cursor:not-allowed}
 .lg-tag{margin:10px 0 0;font-size:18px;opacity:.9;max-width:420px}
-.pwd-checks{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:10px;padding:8px 0;font-size:13px}
-.pwd-check{display:flex;align-items:center;gap:7px;color:var(--mute);transition:color .2s}
-.pwd-check i,.pwd-ready i{width:17px;height:17px;flex:none;border:1.5px solid currentColor;border-radius:50%;position:relative}
-.pwd-check.ok{color:var(--ok)}
-.pwd-check.ok i,.pwd-ready i{background:var(--ok);border-color:var(--ok)}
-.pwd-check.ok i::after,.pwd-ready i::after{content:'✓';position:absolute;left:2px;top:-2px;color:#fff;font-size:12px;font-weight:700}
-.pwd-checks.ready{display:block;padding:9px 11px;border:1px solid rgba(52,211,153,.5);border-radius:10px;background:rgba(52,211,153,.12)}
-.pwd-ready{display:flex;align-items:center;gap:7px;color:var(--ok);font-weight:600}
-.pwd-field{position:relative}.pwd-field input{padding-right:48px}.pwd-eye{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;background:none;color:var(--mute);cursor:pointer;display:grid;place-items:center}.pwd-eye svg{width:19px;height:19px}
-.pwd-generate{display:block;border:0;background:none;color:#1b5aa8;padding:7px 0;font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:left}
-[data-theme=dark] .pwd-generate{color:#9cc2f5}
-@media(max-width:420px){.pwd-checks{grid-template-columns:1fr}}
 .psum{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--bg2)}
 .pav{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#2b78cf,#1b5aa8);color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px;flex:none}
 .pin{flex:1;min-width:0}.pin b{display:block;font-size:16px}.pin small{color:var(--mute);font-size:13px}
@@ -619,7 +607,7 @@ const horasPara=r=>(new Date(r.fecha+'T'+String(Math.floor(r.ini)).padStart(2,'0
 const voucherDemo=(nom,total,depto)=>{const app=/^yape/i.test(nom)?['Yape','#742284']:/^plin/i.test(nom)?['Plin','#00a6b4']:['Transferencia','#1d4ed8'];
   return 'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 420"><rect width="300" height="420" fill="#fff"/><rect width="300" height="90" fill="${app[1]}"/><text x="150" y="56" font-family="Arial" font-size="28" font-weight="700" fill="#fff" text-anchor="middle">${app[0]}</text><text x="150" y="150" font-family="Arial" font-size="16" fill="#555" text-anchor="middle">Pago exitoso</text><text x="150" y="205" font-family="Arial" font-size="44" font-weight="700" fill="#111" text-anchor="middle">S/ ${total}.00</text><line x1="30" y1="240" x2="270" y2="240" stroke="#ddd"/><text x="30" y="275" font-family="Arial" font-size="13" fill="#777">Origen</text><text x="270" y="275" font-family="Arial" font-size="13" fill="#111" text-anchor="end">Depto ${depto}</text><text x="30" y="305" font-family="Arial" font-size="13" fill="#777">Operación</text><text x="270" y="305" font-family="Arial" font-size="13" fill="#111" text-anchor="end">0${Math.abs((depto*7919)%900000+100000)}</text><text x="150" y="380" font-family="Arial" font-size="11" fill="#999" text-anchor="middle">Voucher de ejemplo</text></svg>`)};
 let reservas=[];
-const S={lu:'',user:null,lrol:'owner',lmsg:'',cambio:false,cp1:'',cp2:'',nueva:null,tab:'inicio',area:1,fecha:addDays(1),slot:null,sheet:0,horas:1,msg:'',vname:'',vdata:'',vtype:'',vz:0,f:null};
+const S={lu:'',user:null,lrol:'owner',lmsg:'',nueva:null,tab:'inicio',area:1,fecha:addDays(1),slot:null,sheet:0,horas:1,msg:'',vname:'',vdata:'',vtype:'',vz:0,f:null};
 const ADMIN={user:'admin',clave:'admin123',nombre:'Administración'};
 let cuentas={};
 const MAXF=5;
@@ -747,15 +735,15 @@ function panelAdmin(){
   return h;
 }
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-const PE={a:'Activa',t:'Clave temporal',b:'Bloqueada',s:'Sin acceso',d:'Desactivada'};
+const PE={a:'Activa',b:'Bloqueada',s:'Sin acceso',d:'Desactivada'};
 function pList(){
   const ks=Object.keys(cuentas).sort((x,y)=>x.localeCompare(y,'es',{numeric:true})),dep=edif.deptos;
-  const est=c=>c.off?'d':c.bloq?'b':c.temp?'t':'a';
-  const nT=ks.filter(k=>est(cuentas[k])=='t').length,nB=ks.filter(k=>est(cuentas[k])=='b').length,nD=ks.filter(k=>cuentas[k].off).length,nS=dep.filter(d=>!cuentas[d]).length;
-  const F=[['todos','Todos',ks.length],['temp','Clave temporal',nT],['bloq','Bloqueados',nB],['off','Desactivados',nD],['sin','Sin acceso',nS]],pf=S.pf||'todos',qn=norm(S.pq||'').trim();
+  const est=c=>c.off?'d':c.bloq?'b':'a';
+  const nB=ks.filter(k=>est(cuentas[k])=='b').length,nD=ks.filter(k=>cuentas[k].off).length,nS=dep.filter(d=>!cuentas[d]).length;
+  const F=[['todos','Todos',ks.length],['bloq','Bloqueados',nB],['off','Desactivados',nD],['sin','Sin acceso',nS]],pf=S.pf||'todos',qn=norm(S.pq||'').trim();
   let rows;
   if(pf=='sin')rows=dep.filter(d=>!cuentas[d]&&(!qn||d.toLowerCase().includes(qn))).map(d=>({d,n:'',e:'s'}));
-  else rows=ks.filter(k=>{const c=cuentas[k],e=est(c);const ok=pf=='temp'?e=='t':pf=='bloq'?e=='b':pf=='off'?e=='d':true;return ok&&(!qn||k.toLowerCase().includes(qn)||norm(c.nombre).includes(qn))}).map(k=>({d:k,n:cuentas[k].nombre,e:est(cuentas[k])}));
+  else rows=ks.filter(k=>{const c=cuentas[k],e=est(c);const ok=pf=='bloq'?e=='b':pf=='off'?e=='d':true;return ok&&(!qn||k.toLowerCase().includes(qn)||norm(c.nombre).includes(qn))}).map(k=>({d:k,n:cuentas[k].nombre,e:est(cuentas[k])}));
   const z=S.pz||20,tp=Math.max(1,Math.ceil(rows.length/z));S.pp=Math.min(Math.max(1,S.pp||1),tp);const p=S.pp,vis=rows.slice((p-1)*z,p*z);
   return `<div class="chips">${F.map(([k,t,c])=>`<button class="${pf==k?'on':''}" data-pf="${k}">${t} (${c})</button>`).join('')}</div>`+
   (rows.length?`<div class="pgh"><span class="meta">${qn?rows.length+' resultado'+(rows.length>1?'s':'')+'. ':''}Mostrando ${(p-1)*z+1} a ${(p-1)*z+vis.length} de ${rows.length}</span><label class="pgz">Por página<select id="pz">${[10,20,30].map(n=>`<option value="${n}" ${z==n?'selected':''}>${n}</option>`).join('')}</select></label></div><div class="plist">${vis.map(r=>`<button class="prow" data-pd="${r.d}"><span class="pd"><b>Depto ${r.d}</b><small>${r.n||'Aún sin propietario'}</small></span><span class="pst ${r.e}">${PE[r.e]}</span><i class="pch"></i></button>`).join('')}</div>${tp>1?`<div class="pgr"><button class="btn sec" data-pg="-1" ${p==1?'disabled':''} aria-label="Página anterior">‹</button><span>Página ${p} de ${tp}</span><button class="btn sec" data-pg="1" ${p==tp?'disabled':''} aria-label="Página siguiente">›</button></div>`:''}`
@@ -767,18 +755,18 @@ function accesos(){
   <input id="p_q" type="search" placeholder="Buscar por departamento o nombre" value="${(S.pq||'').replace(/"/g,'&quot;')}" autocomplete="off" style="margin:0 0 10px">
   <div id="plist">${pList()}</div>`;
 }
-const claveBox=r=>`<div class="ok"><div class="meta">Depto ${r.depto} · ${r.nombre}</div><div class="clave" style="margin-top:6px">${r.clave}</div></div><div class="pact"><button class="btn sec" data-copy="${r.clave}">Copiar clave</button><a class="btn sec" target="_blank" rel="noopener" href="https://wa.me/${r.wa||''}?text=${encodeURIComponent('Hola '+r.nombre+', este es tu acceso a EnComún de '+edif.nombre+'. Usuario: '+r.depto+'. Clave temporal: '+r.clave+'. La cambiarás en tu primer ingreso.')}">Enviar por WhatsApp</a></div>`;
+const claveBox=r=>`<div class="ok"><div class="meta">Depto ${r.depto} · ${r.nombre}</div><div class="clave" style="margin-top:6px">${r.clave}</div></div><div class="pact"><button class="btn sec" data-copy="${r.clave}">Copiar clave</button><a class="btn sec" target="_blank" rel="noopener" href="https://wa.me/${r.wa||''}?text=${encodeURIComponent('Hola '+r.nombre+', este es tu acceso a EnComún de '+edif.nombre+'. Usuario: '+r.depto+'. Clave de acceso: '+r.clave+'. Guárdala: con ella ingresas siempre que quieras.')}">Enviar por WhatsApp</a></div>`;
 let psShown=false;
 function psheet(){
   const p=S.ps;if(!p){psShown=false;return ''}const nos=psShown;psShown=true;let t='',c='',f='';
   if(p.k=='new'){t='Dar acceso';
-    if(S.pres){c=claveBox(S.pres)+`<div class="meta" style="margin-top:10px">Entrégasela al propietario. La cambiará en su primer ingreso.</div>`;f=`<button class="btn sec" id="ps_x2">Listo</button><button class="btn" id="ps_otro">Dar acceso a otro</button>`}
-    else{c=`<label>Departamento</label><input id="pn_d" list="dl_deptos" value="${S.pdep||''}" placeholder="Ej: 1204" autocomplete="off"><datalist id="dl_deptos">${edif.deptos.filter(d=>!cuentas[d]).map(d=>`<option value="${d}">`).join('')}</datalist><label>Nombre del propietario</label><input id="pn_n" value="${(S.pnom||'').replace(/"/g,'&quot;')}" placeholder="Nombre y apellido"><label>WhatsApp</label><input id="pn_w" type="tel" inputmode="tel" value="${S.pwa||''}" placeholder="Ej: 987 654 321" autocomplete="off"><div class="meta" style="margin-top:6px">Por aquí se le envía su acceso y los avisos. Si no es de Perú, incluye el código del país.</div>${S.pmsg?`<div class="alert">${S.pmsg}</div>`:''}`;f=`<button class="btn" id="pn_ok">Generar clave temporal</button>`}
+    if(S.pres){c=claveBox(S.pres)+`<div class="meta" style="margin-top:10px">Entrégasela al propietario. Con ella ingresa siempre que quiera.</div>`;f=`<button class="btn sec" id="ps_x2">Listo</button><button class="btn" id="ps_otro">Dar acceso a otro</button>`}
+    else{c=`<label>Departamento</label><input id="pn_d" list="dl_deptos" value="${S.pdep||''}" placeholder="Ej: 1204" autocomplete="off"><datalist id="dl_deptos">${edif.deptos.filter(d=>!cuentas[d]).map(d=>`<option value="${d}">`).join('')}</datalist><label>Nombre del propietario</label><input id="pn_n" value="${(S.pnom||'').replace(/"/g,'&quot;')}" placeholder="Nombre y apellido"><label>WhatsApp</label><input id="pn_w" type="tel" inputmode="tel" value="${S.pwa||''}" placeholder="Ej: 987 654 321" autocomplete="off"><div class="meta" style="margin-top:6px">Por aquí se le envía su acceso y los avisos. Si no es de Perú, incluye el código del país.</div>${S.pmsg?`<div class="alert">${S.pmsg}</div>`:''}`;f=`<button class="btn" id="pn_ok">Generar clave de acceso</button>`}
   }else if(p.k=='bulk'){t='Cargar lista';const r=S.bres;
     if(r){c=`<div class="ok"><b>Se crearon ${r.ok.length} accesos.</b>${r.omit.length?`<div class="meta">${r.omit.length} ya tenían acceso y no se tocaron.</div>`:''}</div>${r.err.length?`<div class="alert" style="margin-top:10px"><b>${r.err.length} línea${r.err.length>1?'s':''} no se pudieron crear:</b><br>${r.err.map(x=>x).join('<br>')}</div>`:''}${r.ok.length?`<div class="meta" style="margin-top:12px">Guarda las claves ahora, no se vuelven a mostrar completas.</div><div class="pact"><button class="btn sec" id="ps_copyall">Copiar claves</button><button class="btn sec" id="ps_csv">Descargar CSV</button></div>`:''}`;f=`<button class="btn sec" id="ps_x2">Listo</button>`}
     else{c=`<div class="meta">Pega una línea por propietario, con el departamento, el nombre y el WhatsApp separados por coma o tabulación. Puedes copiarlas desde Excel.</div><textarea id="pb_t" rows="8" placeholder="1204, Carla Rojas, 987654321&#10;0801, Luis Vega, 912345678&#10;1507, Ana Paredes, 955123456" style="width:100%;margin-top:10px">${S.bulk||''}</textarea>${S.pmsg?`<div class="alert">${S.pmsg}</div>`:''}`;f=`<button class="btn" id="pb_ok">Crear accesos</button>`}
   }else{const d=p.d,cu=cuentas[d];if(!cu){S.ps=null;return ''}
-    const e=cu.off?'d':cu.bloq?'b':cu.temp?'t':'a',nr=reservas.filter(r=>r.depto==d&&(r.estado=='pendiente'||r.estado=='aprobada')&&r.fecha>=hoy()).length;t='Depto '+d;
+    const e=cu.off?'d':cu.bloq?'b':'a',nr=reservas.filter(r=>r.depto==d&&(r.estado=='pendiente'||r.estado=='aprobada')&&r.fecha>=hoy()).length;t='Depto '+d;
     const ar=(k,cl,ic,tt,sb,at)=>`<button class="arow ${cl}" ${at}><span class="aic">${ic}</span><span class="atx"><b>${tt}</b><small>${sb}</small></span><i class="pch"></i></button>`;
     const head=`<div class="psum"><div class="pav">${(cu.nombre||'?').trim().charAt(0).toUpperCase()}</div><div class="pin"><b>${cu.nombre}</b><small>${cu.wa?waTxt(cu.wa)+' · ':''}${nr} reserva${nr==1?'':'s'} por venir</small></div><span class="pst ${e}">${PE[e]}</span></div>`;
     if(S.pconf!='edit'){S.pen=cu.nombre;S.pew=cu.wa?waTxt(cu.wa):''}
@@ -788,14 +776,14 @@ function psheet(){
     const bt=(ok,cls='')=>`<div class="axb"><button class="btn sec" data-pcx>Cancelar</button>${ok}</div>`;
     const info=(h,x,k='info')=>`<div class="alert ${k}"><b>${h}</b><br>${x}</div>`;
     const bEdit=`<label>Departamento</label><input value="${d}" disabled><label>Nombre del propietario</label><input id="pe_n" value="${(S.pen||'').replace(/"/g,'&quot;')}" autocomplete="off"><label>WhatsApp</label><input id="pe_w" type="tel" inputmode="tel" value="${S.pew||''}" placeholder="Ej: 987 654 321" autocomplete="off">${pc=='edit'&&S.pmsg?`<div class="alert">${S.pmsg}</div>`:''}`+bt(`<button class="btn" id="pe_ok">Guardar</button>`);
-    const bRst=(S.pres&&S.pres.depto==d&&pc=='rst')?claveBox(S.pres)+`<div class="meta" style="margin:10px 0 12px">Entrégasela al propietario. La cambiará en su primer ingreso.</div><div class="axb"><button class="btn" data-pcx>Listo</button></div>`:info('Se genera una clave temporal nueva','La clave actual deja de servir y la cuenta queda desbloqueada. El propietario la cambiará en su primer ingreso.')+bt(`<button class="btn" id="pc_rst">Generar clave</button>`);
+    const bRst=(S.pres&&S.pres.depto==d&&pc=='rst')?claveBox(S.pres)+`<div class="meta" style="margin:10px 0 12px">Entrégasela al propietario. Con ella ingresa siempre que quiera.</div><div class="axb"><button class="btn" data-pcx>Listo</button></div>`:info('Se genera una clave de acceso nueva','La clave anterior deja de servir y la cuenta queda desbloqueada. Envíale la nueva al propietario.')+bt(`<button class="btn" id="pc_rst">Generar clave</button>`);
     const bOff=info('El propietario no podrá ingresar','Verá un aviso para comunicarse con la administración. No se borra nada y puedes activarlo cuando quieras.','warn')+bt(`<button class="btn amb" id="pc_off">Desactivar</button>`);
     const bOn=info('El propietario vuelve a ingresar','Podrá entrar con su clave actual y volver a reservar.')+bt(`<button class="btn grn" id="pc_on">Activar</button>`);
     const bUnl=info('Se desbloquea la cuenta','Podrá ingresar de nuevo con su clave actual.')+bt(`<button class="btn" id="pc_unl">Desbloquear</button>`);
     const bDel=info('Eliminar a '+cu.nombre,'Se borra su cuenta y ya no podrá ingresar. Sus reservas quedan en el historial. No se puede deshacer.','')+`<label>Para confirmar, escribe el número del departamento (${d})</label><input id="pc_t" value="${S.ptxt||''}" autocomplete="off" inputmode="text">`+bt(`<button class="btn bad" id="pc_yes" disabled>Eliminar</button>`);
     c=head+`<div class="asec">Qué quieres hacer</div><div class="alist${pc&&pc!='del'?' has':''}">`+
       ax('edit','blue','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>','Editar datos','Nombre y WhatsApp',bEdit)+
-      ax('rst','blue','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg>','Restablecer clave','Genera una clave temporal nueva',bRst)+
+      ax('rst','blue','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg>','Restablecer clave','Genera una clave de acceso nueva',bRst)+
       (cu.off?ax('on','green','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/></svg>','Activar acceso','Vuelve a poder ingresar',bOn):ax('off','amber','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg>','Desactivar acceso','No podrá ingresar por ahora',bOff))+
       `</div><div class="asec risk">Zona de riesgo</div><div class="alist${pc=='del'?' has':''}">`+ax('del','red','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>','Eliminar propietario','Borra su cuenta de forma definitiva',bDel)+`</div>`;
     f='';
@@ -807,25 +795,12 @@ const ICO={bld:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 function login(){
   return `<div class="lg"><div class="lgt">${ICO.moon}<button class="sw ${tema=='dark'?'on':''}" data-tema aria-label="Modo oscuro"><i></i></button></div><div class="lg-l"><div class="brand">${ICO.logo}<div><b>${(edif.nombre||'EnComún').toUpperCase()}</b><i></i></div></div><h1 class="encw"><img class="encl" alt="EnComún" src="data:image/png;base64,${ENC_B64}"></h1><p class="lg-tag">Disfruta tu espacio</p>${loginArt()}</div>
   <div class="lg-r"><svg class="swoosh" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 200 C120 90 250 100 400 18 L400 200Z" fill="#cfdaef"/><path d="M130 200 C230 120 320 120 400 82 L400 200Z" fill="#f4c653"/></svg>
-  <div class="lg-card"><h2>Ingresar</h2><div class="sub">Accede a la plataforma de EnComún.</div>
+  <div class="lg-card"><h2>Ingresar</h2><div class="sub">Usa tu departamento y la clave que te envió la administración.</div>
   <div id="lform"><label>Número de departamento o usuario</label><div class="fld">${ICO.user}<input id="l_user" value="${S.lu}" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="Ej: 1204 o admin"></div>
-  <label>Contraseña</label><div class="fld">${ICO.lock}<input id="l_pw" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="Ingresa tu contraseña"><button type="button" class="eye" id="l_eye" aria-label="Mostrar contraseña">${ICO.eye}</button></div>
+  <label>Clave de acceso</label><div class="fld">${ICO.lock}<input id="l_pw" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="Tu clave de acceso"><button type="button" class="eye" id="l_eye" aria-label="Mostrar contraseña">${ICO.eye}</button></div>
   ${S.lmsg?`<div class="alert">${S.lmsg}</div>`:''}
   <button class="btn go" id="l_go" type="button">Ingresar ${ICO.arr}</button></div>
 </div></div></div>`;
-}
-const attrTxt=s=>String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-function generarClaveSegura(){const grupos=['ABCDEFGHJKLMNPQRSTUVWXYZ','abcdefghijkmnopqrstuvwxyz','23456789'],todos=grupos.join(''),bytes=new Uint32Array(14);crypto.getRandomValues(bytes);const chars=grupos.map((g,i)=>g[bytes[i]%g.length]);for(let i=chars.length;i<bytes.length;i++)chars.push(todos[bytes[i]%todos.length]);for(let i=chars.length-1;i>0;i--){const j=bytes[i]%(i+1);[chars[i],chars[j]]=[chars[j],chars[i]]}return chars.join('')}
-function claveChecklist(clave,repetida){const reglas=[
-  ['Al menos 8 caracteres',clave.length>=8],
-  ['Incluye al menos una letra',/[A-Za-z]/.test(clave)],
-  ['Incluye al menos un número',/\d/.test(clave)],
-  ['Las dos contraseñas coinciden',repetida.length>0&&clave===repetida]
-],listo=reglas.every(([,ok])=>ok);return `<div class="pwd-checks${listo?' ready':''}" id="c_checks" aria-live="polite">${listo?'<div class="pwd-ready"><i aria-hidden="true"></i><span>Contraseña lista</span></div>':reglas.map(([texto,ok])=>`<div class="pwd-check${ok?' ok':''}"><i aria-hidden="true"></i><span>${texto}</span></div>`).join('')}</div>`}
-function cambio(){
-  return `<div class="panel login"><h2>Crea tu contraseña</h2><div class="meta">Ingresaste con una clave temporal. Define una contraseña propia para continuar.</div>
-  <div id="cform"><label>Nueva contraseña</label><div class="pwd-field"><input id="c_1" type="password" value="${attrTxt(S.cp1)}" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="new-password"><button class="pwd-eye" id="c_show" type="button" aria-label="Mostrar contraseña" title="Mostrar contraseña">${ICO.eye}</button></div><button class="pwd-generate" id="c_generate" type="button">Generar una contraseña segura</button><label>Repite la contraseña</label><input id="c_2" type="password" value="${attrTxt(S.cp2)}" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="new-password">${claveChecklist(S.cp1,S.cp2)}
-  ${S.lmsg?`<div class="alert">${S.lmsg}</div>`:''}<div style="margin-top:14px"><button class="btn" id="c_go" style="width:100%;padding:14px" type="button">Guardar y continuar</button></div></div></div>`;
 }
 function formArea(){
   const f=S.f,p=f.paso||0,hora=f.modo=='hora',PN=['Espacio','Horario y tarifa','Cómo usar'];
@@ -943,15 +918,15 @@ function header(){
   const AV=avisos(),avs=S.avSeen||[];
   const avm=`<div class="acm avm" id="avm"><div class="acm-in"><div class="acm-h"><div class="pav" style="background:linear-gradient(135deg,#d97706,#f59e0b)">${ICO.bell}</div><div style="flex:1;min-width:0"><b>Avisos</b><small>${AV.length?AV.length+(AV.length==1?' aviso':' avisos'):'Todo al día'}</small></div><button class="x acx" data-acclose aria-label="Cerrar">✕</button></div>${AV.length?AV.map(a=>`<button class="avi${avs.includes(a.k)?'':' nw'}" data-avgo="${a.go}"><span class="acm-i">${a.ic}</span><span class="avt2"><b>${a.t}</b><small>${a.s}</small></span><i class="pch"></i></button>`).join(''):'<div class="avn">No tienes avisos por ahora.</div>'}</div></div>`;
   const acx=(k,ic,tt,body)=>`<div class="acm-x" data-k="${k}"><button class="acm-r" data-acx="${k}"><span class="acm-i">${ic}</span><span style="flex:1">${tt}</span><i class="pch"></i></button><div class="acm-xb"><div class="acm-xi"><div class="acm-xc">${body}</div></div></div></div>`;
-  const pwb=`<label>Clave actual</label><input id="am_p0" type="password" autocomplete="off"><label>Clave nueva</label><input id="am_p1" type="password" autocomplete="off" placeholder="${u.rol=='admin'?'Mínimo 8 caracteres':'Mínimo 6 caracteres'}"><label>Repite la clave nueva</label><input id="am_p2" type="password" autocomplete="off"><div class="am-msg" id="am_m2"></div><button class="btn" id="am_pw" style="width:100%;margin-top:12px">Guardar clave</button>`;
+  const pwb=`<label>Clave actual</label><input id="am_p0" type="password" autocomplete="off"><label>Clave nueva</label><input id="am_p1" type="password" autocomplete="off" placeholder="Mínimo 8 caracteres"><label>Repite la clave nueva</label><input id="am_p2" type="password" autocomplete="off"><div class="am-msg" id="am_m2"></div><button class="btn" id="am_pw" style="width:100%;margin-top:12px">Guardar clave</button>`;
   const cub=u.rol=='admin'?`<label>Usuario</label><input id="am_u" value="${ADMIN.user}" readonly autocomplete="off" autocapitalize="none"><label>Nombre que se muestra</label><input id="am_n" value="${ADMIN.nombre.replace(/"/g,'&quot;')}" autocomplete="off"><label>WhatsApp de contacto</label><input id="am_w" type="tel" value="${(edif.contacto||'').replace(/"/g,'&quot;')}" placeholder="Ej: 987 654 321" autocomplete="off"><div class="meta" style="margin-top:6px">Es el mismo número de Edificio. Los propietarios lo ven cuando necesitan ayuda.</div><div class="am-msg" id="am_m"></div><button class="btn" id="am_save" style="width:100%;margin-top:12px">Guardar</button>`:'';
-  const acm=`<div class="acm" id="acm"><div class="acm-in"><div class="acm-h"><div class="pav">${ini}</div><div style="flex:1;min-width:0"><b>${nm}</b><small>${rol}</small></div><button class="x acx" data-acclose aria-label="Cerrar">✕</button></div>${u.rol=='admin'?acx('cuenta',ICO.user2,'Mi cuenta',cub):''}${acx('clave','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg>','Cambiar clave',pwb)}<div class="acm-r"><span class="acm-i">${ICO.moon}</span><span style="flex:1">Modo oscuro</span><button class="sw ${tema=='dark'?'on':''}" data-tema aria-label="Modo oscuro"><i></i></button></div><button class="acm-r out" data-salir><span class="acm-i">${ICO.out}</span><span>Salir</span></button></div></div>`;
+  const acm=`<div class="acm" id="acm"><div class="acm-in"><div class="acm-h"><div class="pav">${ini}</div><div style="flex:1;min-width:0"><b>${nm}</b><small>${rol}</small></div><button class="x acx" data-acclose aria-label="Cerrar">✕</button></div>${u.rol=='admin'?acx('cuenta',ICO.user2,'Mi cuenta',cub)+acx('clave','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg>','Cambiar clave',pwb):''}<div class="acm-r"><span class="acm-i">${ICO.moon}</span><span style="flex:1">Modo oscuro</span><button class="sw ${tema=='dark'?'on':''}" data-tema aria-label="Modo oscuro"><i></i></button></div><button class="acm-r out" data-salir><span class="acm-i">${ICO.out}</span><span>Salir</span></button></div></div>`;
   const cmp=(u.rol=='admin'?S.tab!='panel':S.tab!='inicio');
   return sbar+`<div class="acm-bd"></div>`+acm+avm+`<div class="hd${cmp?' cmp':u.rol=='owner'?' mid':''}"><img class="hd-img" alt="" src="data:image/jpeg;base64,${HDR_B64}"><img class="hd-img hd-n" alt="" src="data:image/jpeg;base64,${HDR_N_B64}"><img class="hd-leaf" alt="" src="data:image/jpeg;base64,${LEAF_B64}"><img class="hd-leaf hd-n" alt="" src="data:image/jpeg;base64,${LEAF_N_B64}"><button class="avt" data-avt aria-label="Abrir menú de cuenta" aria-haspopup="true" aria-expanded="false">${ini}</button><button class="bell" data-bell aria-label="Abrir avisos" aria-haspopup="true" aria-expanded="false">${ICO.bell}${notif()?'<i></i>':''}</button><div class="hd-in"><div class="brand"${u.rol=='owner'?' data-t="inicio" style="cursor:pointer"':''}>${ICO.logo}<div><b id="brandName">${edif.nombre.toUpperCase()}</b><i></i></div></div><h1><img class="encl" alt="EnComún" src="data:image/png;base64,${ENC_B64}"></h1><p>${sub}</p></div></div>${u.rol=='admin'&&ADMIN.clave=='admin123'&&S.tab=='panel'&&!S.dbx?'<div class="dbn"><span>Cambia la clave inicial.</span><button data-cclave>Cambiar clave</button><button class="dbx" data-dbx aria-label="Cerrar aviso">✕</button></div>':''}`;
 }
 const HOMEI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/></svg>';
 function footer(){
-  const u=S.user;if(!u||S.cambio||S.f)return '';
+  const u=S.user;if(!u||S.f)return '';
   const adm=u.rol=='admin',CF=['areas','acc','edificio','cfg'];
   const nf=adm?nPend():reservas.filter(r=>r.depto==u.depto&&sinComp(r)).length;
   const T=adm?[['panel',HOMEI,'Inicio',nf],['cal',ICO.cal,'Calendario',0],['areas',ICO.gear.replace('margin-right:4px','margin:0'),'Configuración',0]]:[['inicio',HOMEI,'Inicio',0],['reservar',ICO.calplus,'Reservar',0],['mi',ICO.cal,'Mis reservas',nf]];
@@ -1129,13 +1104,13 @@ async function cargar(){
   /* cuentas */
   cuentas={};
   const ps=(await SB.from('perfiles').select('*')).data||[];
-  ps.forEach(p=>{if(p.rol=='propietario')cuentas[p.depto]={uid:p.id,nombre:p.nombre,wa:p.wa||'',clave:p.clave_temp||'',temp:!!p.temp,off:!!p.off,fallos:0,bloq:false};else if(p.id==ME.id){ADMIN.nombre=p.nombre;ADMIN.user='admin';ADMIN.clave=p.temp?'admin123':'*'}});
+  ps.forEach(p=>{if(p.rol=='propietario')cuentas[p.depto]={uid:p.id,nombre:p.nombre,wa:p.wa||'',clave:p.clave_temp||'',off:!!p.off,fallos:0,bloq:false};else if(p.id==ME.id){ADMIN.nombre=p.nombre;ADMIN.user='admin';ADMIN.clave=p.temp?'admin123':'*'}});
   S.me=ME;
 }
 async function refrescar(){try{await cargar();render()}catch(e){}}
 async function accion(fn,okTxt){try{const r=await fn();await cargar();if(okTxt)toast(okTxt);render();return r||true}catch(e){toast(errTxt(e));try{await cargar()}catch(_){}render();return false}}
-setInterval(()=>{if(!S.user||S.sheet||S.cs||S.ps||S.f||S.cambio||document.hidden)return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;refrescar()},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.user&&!S.sheet&&!S.cs&&!S.ps&&!S.f&&!S.cambio)refrescar()});
+setInterval(()=>{if(!S.user||S.sheet||S.cs||S.ps||S.f||document.hidden)return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;refrescar()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.user&&!S.sheet&&!S.cs&&!S.ps&&!S.f)refrescar()});
 async function subirComp(rid,dataUrl,tipo){
   const b=await dataUrlBlob(dataUrl);const t=tipo||b.type||'image/jpeg';
   const ext=t.includes('pdf')?'pdf':t.includes('png')?'png':'jpg';
@@ -1149,7 +1124,7 @@ async function abrirSesion(u){
   ME=u;const {data:p}=await SB.from('perfiles').select('*').eq('id',u.id).single();
   if(!p){await SB.auth.signOut();return 'Tu cuenta no está lista. Habla con la administración.'}
   if(p.off){await SB.auth.signOut();return 'Tu acceso está desactivado. Comunícate con la administración para que lo reactive.'}
-  S.lu='';S.user=p.rol=='admin'?{rol:'admin'}:{rol:'owner',depto:p.depto};S.tab=p.rol=='admin'?'panel':'inicio';S.lmsg='';S.cambio=p.rol!='admin'&&!!p.temp;
+  S.lu='';S.user=p.rol=='admin'?{rol:'admin'}:{rol:'owner',depto:p.depto};S.tab=p.rol=='admin'?'panel':'inicio';S.lmsg='';
   try{await cargar()}catch(e){S.user=null;return 'No se pudieron cargar los datos. Inténtalo de nuevo.'}
   return ''}
 async function arrancar(){
@@ -1179,9 +1154,9 @@ function render(){
   const _sb=document.querySelector('.sh-b');const _st=_sb?_sb.scrollTop:0;
   const u=S.user;
   document.body.classList.toggle('out',!u);
-  document.documentElement.dataset.rol=u?u.rol:'';document.body.classList.toggle('hasbn',!!(u&&!S.cambio&&!S.f));
+  document.documentElement.dataset.rol=u?u.rol:'';document.body.classList.toggle('hasbn',!!(u&&!S.f));
   $('#hdr').innerHTML=u?header():'';$('#foot').innerHTML=u?footer():'';
-  $('#app').innerHTML=(!u?login():S.cambio?cambio():u.rol=='owner'?owner():admin())+(S.vz?lightbox():'');
+  $('#app').innerHTML=(!u?login():u.rol=='owner'?owner():admin())+(S.vz?lightbox():'');
   syncLock();{const sb=document.querySelector('.sh-b');if(sb)sb.scrollTop=_st}
   const q=(s,f)=>document.querySelectorAll(s).forEach(f);
   q('[data-tema]',e=>e.onclick=()=>{const r=document.documentElement;r.classList.add('tt');clearTimeout(window._tt);window._tt=setTimeout(()=>r.classList.remove('tt'),800);tema=tema=='dark'?'light':'dark';aplicarTema()});
@@ -1201,7 +1176,7 @@ function render(){
     const u2=await SB.auth.updateUser({password:p1});if(u2.error)return er(mensajeClaveError(u2.error));
     await SB.rpc('clave_cambiada');await cargar();toast('Clave actualizada.');render()};
   q('[data-avt]',e=>e.onclick=ev=>{ev.stopPropagation();const m=$('#acm'),v=$('#avm');if(v)v.classList.remove('open');if(m){m.classList.toggle('open');document.querySelectorAll('[data-avt]').forEach(x=>x.setAttribute('aria-expanded',m.classList.contains('open')))}document.querySelectorAll('[data-bell]').forEach(x=>x.setAttribute('aria-expanded','false'))});
-  q('[data-salir]',e=>e.onclick=async()=>{try{await SB.auth.signOut()}catch(_){}ME=null;reservas=[];bloqueos=[];cuentas={};areas=[];S.cs=null;S.ps=null;S.user=null;S.cambio=false;S.cp1='';S.cp2='';S.sheet=0;S.slot=null;S.lmsg='';S.nueva=null;S.f=null;S.tab='inicio';render()});
+  q('[data-salir]',e=>e.onclick=async()=>{try{await SB.auth.signOut()}catch(_){}ME=null;reservas=[];bloqueos=[];cuentas={};areas=[];S.cs=null;S.ps=null;S.user=null;S.sheet=0;S.slot=null;S.lmsg='';S.nueva=null;S.f=null;S.tab='inicio';render()});
   q('[data-bell]',e=>e.onclick=ev=>{ev.stopPropagation();const m=$('#avm'),c=$('#acm');if(c)c.classList.remove('open');if(!m)return;const ab=m.classList.contains('open');m.classList.toggle('open',!ab);document.querySelectorAll('[data-bell]').forEach(x=>x.setAttribute('aria-expanded',String(!ab)));document.querySelectorAll('[data-avt]').forEach(x=>x.setAttribute('aria-expanded','false'));if(!ab){S.avSeen=S.avSeen||[];avisos().forEach(x=>{if(!S.avSeen.includes(x.k))S.avSeen.push(x.k)});document.querySelectorAll('.bell i').forEach(d=>d.remove())}});
   q('[data-acclose]',e=>e.onclick=ev=>{ev.stopPropagation();['acm','avm'].forEach(id=>{const m=document.getElementById(id);if(m)m.classList.remove('open')});document.querySelectorAll('[data-avt],[data-bell]').forEach(x=>x.setAttribute('aria-expanded','false'))});
   q('[data-avgo]',e=>e.onclick=()=>{const g=e.dataset.avgo.split('|');S.tab=g[0]=='sol'?'panel':g[0];const own=S.user.rol=='owner';if(g[1]&&!own)S.sf=g[1];S.sheet=0;render();if(own&&g[1]){setTimeout(()=>{const el=document.querySelector('[data-rid="'+g[1]+'"]');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),2800)}},120)}else window.scrollTo({top:0,behavior:'smooth'})});
@@ -1257,31 +1232,19 @@ function render(){
   document.querySelectorAll('[data-e]').forEach(i=>i.oninput=()=>{const k=i.dataset.e;let v=i.value;if(i.type=='number'){v=parseInt(v);if(!(v>=+i.min&&v<=+i.max))return}else v=v.trim();if(k=='nombre'&&!v)return;edif[k]=v;if(k=='nombre')refreshBldg();upRes();guardarEdif()});
   const eg=$('#e_gen');if(eg)eg.onclick=()=>{const p=parseInt($('#e_p').value),d=parseInt($('#e_d').value);if(!(p>=1&&p<=60&&d>=1&&d<=20)){toast('Indica pisos de 1 a 60 y departamentos por piso de 1 a 20.');return}$('#e_lista').value=genDeptos(p,d).join(', ');toast('Lista generada. Revísala y toca Guardar lista.')};
   const es=$('#e_save');if(es)es.onclick=()=>{const l=[...new Set($('#e_lista').value.split(/[\s,;]+/).map(normDepto).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'es',{numeric:true}));if(!l.length){toast('Agrega al menos un departamento.');return}edif.deptos=l;$('#e_lista').value=l.join(', ');upRes();guardarEdif();toast('Lista guardada: '+l.length+' departamentos.')};
-  document.querySelectorAll('#l_user,#l_pw,#c_1,#c_2').forEach(i=>i.onkeydown=ev=>{if(ev.key=='Enter'){const b=$('#l_go')||$('#c_go');b&&b.click()}});
+  document.querySelectorAll('#l_user,#l_pw').forEach(i=>i.onkeydown=ev=>{if(ev.key=='Enter'){const b=$('#l_go');b&&b.click()}});
   const lu=$('#l_user');if(lu)lu.oninput=()=>{S.lu=lu.value};
   /* login */
   const ey=$('#l_eye');if(ey)ey.onclick=()=>{const i=$('#l_pw');i.type=i.type=='password'?'text':'password'};
   const lf=$('#l_go');if(lf)lf.onclick=async()=>{const raw=$('#l_user').value.trim(),pw=$('#l_pw').value.trim();
     if(!SB){S.lmsg='Todavía no hay conexión con el servidor. Espera un momento e inténtalo otra vez.';render();return}
-    if(!raw||!pw){S.lmsg='Escribe tu usuario y tu contraseña.';render();return}
+    if(!raw||!pw){S.lmsg='Escribe tu departamento y tu clave de acceso.';render();return}
     lf.disabled=true;lf.textContent='Ingresando…';S.lu=raw;
     const em=emailDe(raw);
     let r=await SB.auth.signInWithPassword({email:em,password:pw});
     if(r.error&&pw.toUpperCase()!==pw)r=await SB.auth.signInWithPassword({email:em,password:pw.toUpperCase()});
-    if(r.error){S.lmsg=/[a-zA-Z]/.test(raw)?'Usuario o contraseña incorrectos.':'Departamento o contraseña incorrectos.';render();return}
+    if(r.error){S.lmsg=/[a-zA-Z]/.test(raw)?'Usuario o clave incorrectos.':'Departamento o clave incorrectos. Verifica que sea la clave que te envió la administración.';render();return}
     const m=await abrirSesion(r.data.user);if(m)S.lmsg=m;render()};
-  const c1=$('#c_1'),c2=$('#c_2');
-  const actualizarChecks=()=>{const checks=$('#c_checks');if(checks)checks.outerHTML=claveChecklist(c1?c1.value:'',c2?c2.value:'')};
-  if(c1)c1.oninput=()=>{S.cp1=c1.value;actualizarChecks()};
-  if(c2)c2.oninput=()=>{S.cp2=c2.value;actualizarChecks()};
-  const cg=$('#c_generate');if(cg)cg.onclick=()=>{const p=generarClaveSegura();S.cp1=p;S.cp2=p;if(c1)c1.value=p;if(c2)c2.value=p;if(c1)c1.type='text';if(c2)c2.type='text';const cs=$('#c_show');if(cs){cs.setAttribute('aria-label','Ocultar contraseña');cs.setAttribute('title','Ocultar contraseña')}actualizarChecks()};
-  const cs=$('#c_show');if(cs)cs.onclick=()=>{const visible=c1&&c1.type=='text';if(c1)c1.type=visible?'password':'text';if(c2)c2.type=visible?'password':'text';cs.setAttribute('aria-label',visible?'Mostrar contraseña':'Ocultar contraseña');cs.setAttribute('title',visible?'Mostrar contraseña':'Ocultar contraseña')};
-  const cf=$('#c_go');if(cf)cf.onclick=async()=>{const p1=$('#c_1').value.trim(),p2=$('#c_2').value.trim();S.cp1=p1;S.cp2=p2;
-    const vm=validarClaveNueva(p1);if(vm){S.lmsg=vm;render();return}
-    if(p1!==p2){S.lmsg='Las contraseñas no coinciden.';render();return}
-    cf.disabled=true;const u2=await SB.auth.updateUser({password:p1});
-    if(u2.error){S.lmsg=mensajeClaveError(u2.error);render();return}
-    await SB.rpc('clave_cambiada');S.cambio=false;S.cp1='';S.cp2='';S.lmsg='';await cargar();toast('Contraseña guardada. Ya puedes reservar.');render()};
   q('.ac-h',e=>e.onclick=()=>{const s=e.closest('.ac'),k=s.dataset.ac,ab=s.classList.contains('open');
     document.querySelectorAll('.ac').forEach(x=>{x.classList.remove('open');x.querySelector('.ac-h').setAttribute('aria-expanded','false')});
     S.eacc='';if(!ab){s.classList.add('open');e.setAttribute('aria-expanded','true');S.eacc=k;setTimeout(()=>s.scrollIntoView({behavior:'smooth',block:'nearest'}),380)}});
@@ -1355,7 +1318,7 @@ function render(){
     if(nuevos.length){pbok.disabled=true;try{const r=await api('crear_lote',{lista:nuevos});(r.cuentas||[]).forEach(c=>{if(c.error)err.push(c.depto+' ('+c.error+')');else ok.push(c)})}catch(e){S.pmsg=e.message;render();return}await cargar()}
     S.bres={ok,err,omit};render()};
   const pca=$('#ps_copyall');if(pca)pca.onclick=()=>copiar(S.bres.ok.map(x=>x.depto+' · '+x.nombre+' · '+waTxt(x.wa)+' · '+x.clave).join('\n'));
-  const pcsv=$('#ps_csv');if(pcsv)pcsv.onclick=()=>{try{const t='﻿departamento,nombre,whatsapp,clave_temporal\n'+S.bres.ok.map(x=>[x.depto,'"'+x.nombre.replace(/"/g,'""')+'"','+'+x.wa,x.clave].join(',')).join('\n');const u=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));const l=document.createElement('a');l.href=u;l.download='claves-propietarios.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Descargando el archivo.')}catch(_){toast('No se pudo descargar. Usa Copiar claves.')}};
+  const pcsv=$('#ps_csv');if(pcsv)pcsv.onclick=()=>{try{const t='﻿departamento,nombre,whatsapp,clave_de_acceso\n'+S.bres.ok.map(x=>[x.depto,'"'+x.nombre.replace(/"/g,'""')+'"','+'+x.wa,x.clave].join(',')).join('\n');const u=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));const l=document.createElement('a');l.href=u;l.download='claves-propietarios.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Descargando el archivo.')}catch(_){toast('No se pudo descargar. Usa Copiar claves.')}};
   q('[data-copy]',e=>e.onclick=()=>copiar(e.dataset.copy));
   const pen=$('#pe_n');if(pen)pen.oninput=()=>{S.pen=pen.value};const pew=$('#pe_w');if(pew)pew.oninput=()=>{S.pew=pew.value};
   const peok=$('#pe_ok');if(peok)peok.onclick=async()=>{const n=(S.pen||'').trim(),w=normWa(S.pew);if(!n){S.pmsg='Escribe el nombre del propietario.';render();return}if(!w){S.pmsg='Escribe un número de WhatsApp válido. Para Perú son 9 dígitos, por ejemplo 987 654 321.';render();return}const u=cuentas[S.ps.d];S.pconf='';S.pmsg='';await accion(async()=>{const x=await SB.from('perfiles').update({nombre:n,wa:w}).eq('id',u.uid);if(x.error)throw x.error},'Datos actualizados.')};
