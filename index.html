@@ -446,8 +446,8 @@ details.ci{margin-top:10px;border:1px solid var(--line);border-radius:12px;paddi
 .shd{display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px}
 .shd h3{margin:0;font-size:24px;letter-spacing:-.5px}
 .lnk{color:#1f62b5;font-weight:700;cursor:pointer}
-.zsc{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;margin:0 -16px;padding-left:16px;padding-right:16px}
-.zc{flex:0 0 38%;min-width:150px;max-width:240px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;box-shadow:0 8px 20px rgba(30,60,120,.08)}
+.zsc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:2px 0 8px}
+.zc{min-width:0;max-width:none;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;box-shadow:0 8px 20px rgba(30,60,120,.08)}
 .zc{display:flex;flex-direction:column;align-self:flex-start}
 .zc b{display:block;padding:10px 12px 12px;font-size:16px;line-height:1.2}
 .ft{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 8px;padding-top:16px;border-top:1px solid var(--line);flex-wrap:wrap}
@@ -517,7 +517,7 @@ body.hasbn{padding-bottom:calc(88px + env(safe-area-inset-bottom))}body.hasbn #t
 .bnav button.main.on{color:#1b5aa8}.bnav button.main.on::before{display:none}
 [data-theme=dark] .bnav button.main.on{color:#9cc2f5}
 .shd h3{font-size:21px}
-.zc{flex-basis:44%;max-width:260px}
+@media(min-width:700px){.zsc{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .shd .lnk{white-space:nowrap;flex:none;margin-left:10px}
 .bnav button.main span{margin-top:-9px}
 
