@@ -1043,6 +1043,8 @@ const DOM='@encomun.app';
 const slugU=s=>String(s).trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const emailDe=raw=>{raw=String(raw).trim();return (/[a-zA-Z]/.test(raw)?slugU(raw):slugU(normDepto(raw)))+DOM};
 let SB=null,ME=null,EDID=null;
+const SB_URL=import.meta.env.VITE_SUPABASE_URL||'';
+const SB_KEY=import.meta.env.VITE_SUPABASE_ANON_KEY||'';
 const ERR={
   horario_ocupado:'Ese horario ya lo tomó otra solicitud. Elige otro.',
   maximo_activas:'Tu departamento ya tiene el máximo de reservas activas.',
@@ -1063,7 +1065,7 @@ const errTxt=e=>{const m=(e&&e.message)||String(e||'');for(const k in ERR)if(m.i
 const dataUrlBlob=async d=>(await fetch(d)).blob();
 async function api(accion,datos){
   const tk=SB?(await SB.auth.getSession()).data.session:null;
-  const r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json',...(tk?{Authorization:'Bearer '+tk.access_token}:{})},body:JSON.stringify({accion,...(datos||{})})});
+  const r=await fetch(SB_URL.replace(/\/$/,'')+'/functions/v1/admin',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(tk?tk.access_token:SB_KEY)},body:JSON.stringify({accion,...(datos||{})})});
   let j={};try{j=await r.json()}catch(_){}
   if(!r.ok)throw new Error(j.error||'Error del servidor.');return j}
 async function conectar(){return !!SB}
@@ -1121,10 +1123,9 @@ async function abrirSesion(u){
 async function arrancar(){
   S.cargando=1;
   try{
-    const c=await (await fetch('/api/config')).json();if(!c.url)throw new Error(c.error||'Sin configuración');
-    if(c.nombre)edif.nombre=c.nombre;
-    SB=window.supabase.createClient(c.url,c.key);
-    try{await api('iniciar')}catch(e){S.lmsg=e.message}
+    if(!SB_URL||!SB_KEY)throw new Error('Faltan las claves de conexión (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY).');
+    SB=window.supabase.createClient(SB_URL,SB_KEY);
+    try{await api('iniciar')}catch(e){if(!/CLAVE_ADMIN/.test(e.message||''))S.lmsg=e.message}
     const {data}=await SB.auth.getSession();
     if(data.session){const m=await abrirSesion(data.session.user);if(m)S.lmsg=m}
   }catch(e){S.lmsg='No se pudo conectar con el servidor. '+(e.message||'')}
