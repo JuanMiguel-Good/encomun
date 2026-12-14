@@ -38,17 +38,20 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  fs.readFile(filePath, (err, data) => {
+  const publicPath = path.normalize(path.join(ROOT, 'public', urlPath));
+  const serve = (candidate, fallback) => fs.readFile(candidate, (err, data) => {
+    if (err && fallback) return serve(fallback, null);
     if (err) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('No encontrado');
       return;
     }
     res.writeHead(200, {
-      'Content-Type': MIME[path.extname(filePath).toLowerCase()] || 'application/octet-stream',
+      'Content-Type': MIME[path.extname(candidate).toLowerCase()] || 'application/octet-stream',
       'Cache-Control': 'no-store'
     });
     res.end(data);
   });
+  serve(filePath, urlPath === '/' || urlPath.startsWith('/public/') ? null : publicPath);
 });
 
 server.listen(PORT, HOST, () => {
