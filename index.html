@@ -621,7 +621,7 @@ let bloqueos=[];
 const bloqueado=(area,fecha,ini,dur)=>bloqueos.find(b=>b.area==area&&b.fecha==fecha&&solapa(b,ini,dur));
 function maxDisp(a,fecha,ini){let n=0;while(n<a.maxH&&ini+n+1<=a.hasta&&!aprobada(a.id,fecha,ini+n,1)&&!pendientes(a.id,fecha,ini+n,1)&&!bloqueado(a.id,fecha,ini+n,1))n++;return n}
 const precio=(a,h)=>a.modo=='hora'?a.tarifa*h:a.tarifa;
-const usoTxt=a=>a.modo=='hora'?`por hora, hasta ${a.maxH} h`:`bloques de ${a.dur} h`;
+const usoTxt=a=>a.modo=='hora'?`reservas de ${a.maxH} h, en la hora que elijas`:`bloques de ${a.dur} h`;
 const tarTxt=a=>a.tarifa>0?`S/ ${a.tarifa} ${a.modo=='hora'?'por hora':'por bloque'}`:'Sin costo';
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)}
 function boom(){const c=['#22d3ee','#8b5cf6','#f472b6','#34d399','#fbbf24'];for(let i=0;i<48;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=c[i%5];d.style.animationDuration=(1.2+Math.random()*1.3)+'s';d.style.animationDelay=Math.random()*.3+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3000)}}
@@ -631,6 +631,7 @@ function badge(e,r){const own=S.user&&S.user.rol=='owner';
   if(e=='cancelada')return '<span class="badge b-r">'+(r&&r.motivo=='venció'?'Venció':'Cancelada')+'</span>';
   return '<span class="badge b-r">Rechazada</span>'}
 const hoy=()=>addDays(0);
+const horaLima=()=>+new Intl.DateTimeFormat('en-US',{timeZone:'America/Lima',hour:'numeric',hourCycle:'h23'}).format(new Date());
 const fcorta=f=>{const p=f.split('-');return p[2]+'/'+p[1]};
 const vivas=r=>r.estado=='pendiente'||r.estado=='aprobada';
 const sinComp=r=>r.estado=='pendiente'&&r.total>0&&!r.voucher;
@@ -651,17 +652,20 @@ function resTxt(r){const a=aOf(r.area);return `<b>${a.nombre}</b> · ${fFecha(r.
 function row(r,extra,warn){const a=aOf(r.area);const own=S.user&&S.user.rol=='owner';return `<div class="item" data-rid="${r.id}"><div class="left"><div class="thumb">${scene(a)}</div><div>${resTxt(r)}<div class="meta">${own?'':'Depto '+r.depto+' · '+r.nombre+' · '}${soles(r.total)}${extra||''}</div>${warn||''}</div></div>`}
 
 function celdas(a){
-  const l=unitLen(a);
+  const l=unitLen(a),h0=S.fecha==hoy()?horaLima():-1;
   return unidades(a).map(i=>{
     const ap=aprobada(a.id,S.fecha,i,l)||bloqueado(a.id,S.fecha,i,l);const pe=pendientes(a.id,S.fecha,i,l);
-    const cls=ap?'ocu':pe?'rev':'libre';const t=bloqueado(a.id,S.fecha,i,l)?'No disponible':ap?'Ocupado':pe?'En revisión':'Libre';
-    const enSel=S.slot!=null&&(a.modo=='hora'?(i>=S.slot&&i<S.slot+S.horas):i==S.slot);
-    return `<button class="slot ${cls} ${enSel?'sel':''}" data-s="${i}" ${ap||pe?'disabled':''}>${a.modo=='hora'?`<b>${hc(i)}</b>`:`<b>${hc(i)}</b><b>a ${hc(i+l)}</b>`}<small>${SI[cls=='libre'?'li':cls=='rev'?'rv':'oc']}${t}</small></button>`}).join('');
+    const pasada=h0>=0&&i<=h0;const corta=a.modo=='hora'&&maxDisp(a,S.fecha,i)<a.maxH;
+    const no=ap||pe||pasada||corta;
+    const cls=ap||pasada?'ocu':pe?'rev':corta?'ocu':'libre';
+    const t=pasada?'Ya pasó':bloqueado(a.id,S.fecha,i,l)?'No disponible':ap?'Ocupado':pe?'En revisión':corta?'No disponible':'Libre';
+    const enSel=!no&&S.slot!=null&&(a.modo=='hora'?(i>=S.slot&&i<S.slot+S.horas):i==S.slot);
+    return `<button class="slot ${cls} ${enSel?'sel':''}" data-s="${i}" ${no?'disabled':''}>${a.modo=='hora'?`<b>${hc(i)}</b>`:`<b>${hc(i)}</b><b>a ${hc(i+l)}</b>`}<small>${SI[cls=='libre'?'li':cls=='rev'?'rv':'oc']}${t}</small></button>`}).join('');
 }
 let bkShown=false,bkStep=0;
 const waitP=()=>S.vname?'La administración verifica tu pago y aprueba la reserva.':'Puedes subirlo después desde Mis reservas. El horario queda retenido '+edif.retenH+(edif.retenH==1?' hora.':' horas.');
 function sheet(a){
-  const hs=a.modo=='hora'?S.horas:a.dur;const tot=precio(a,hs);let c='',f='';
+  const hs=a.modo=='hora'?a.maxH:a.dur;const tot=precio(a,hs);let c='',f='';
   const T=tot>0?3:2,st=S.sheet;
   const nos=bkShown,sl=bkShown&&bkStep!=st;bkShown=true;bkStep=st;const fd=S.fade;S.fade=0;
   const bar=`<div class="steps">${Array.from({length:T},(_,k)=>`<i class="${k<st?'on':''}"></i>`).join('')}</div>`;
@@ -675,7 +679,6 @@ function sheet(a){
     const dias=Array.from({length:edif.antic+1},(_,k)=>addDays(k));
     const chips=dias.map((d,k)=>{const o=new Date(d+'T12:00:00');return `<button class="dy${d==S.fecha?' on':''}" data-d="${d}" aria-pressed="${d==S.fecha}" aria-label="${fFecha(d)}"><small>${k==0?'Hoy':k==1?'Mañana':DS3[o.getDay()]}</small><b>${o.getDate()}</b><small>${MES[o.getMonth()]}</small></button>`}).join('');
     c=`${bar}${hd}<div class="days" id="days" role="group" aria-label="Elige el día">${chips}</div><div class="hlab${fd?' fd':''}">Horarios del ${fFecha(S.fecha)}</div><div class="slots ${a.modo=='hora'?'hrs':''}${fd?' fd':''}">${celdas(a)}</div>
-      ${a.modo=='hora'&&S.slot!=null?`<label>¿Cuántas horas?</label><select id="horas">${Array.from({length:maxDisp(a,S.fecha,S.slot)},(_,k)=>`<option value="${k+1}" ${S.horas==k+1?'selected':''}>${k+1} ${k?'horas':'hora'} (${hh(S.slot)} a ${hh(S.slot+k+1)})</option>`).join('')}</select>`:''}
       <div class="legend"><span class="lg-i li">${SI.li}Libre</span><span class="lg-i rv">${SI.rv}En revisión</span><span class="lg-i oc">${SI.oc}Ocupado</span></div><div class="meta" style="margin-top:10px">Puedes reservar con hasta ${edif.antic} días de anticipación y cancelar hasta ${edif.cancelH} horas antes.</div>${xoHtml(a,S.xob)}`;
     f=`<button class="btn" id="sh_next" ${S.slot==null?'disabled':''}>${S.slot==null?'Elige un horario':'Continuar · '+hh(S.slot)+' a '+hh(S.slot+hs)+(tot>0?' · '+soles(tot):'')}</button>`;
   }else if(tot>0&&st==2){
@@ -698,7 +701,7 @@ function owner(){
   const a=aOf(S.area);let h='';
   if(S.tab=='inicio'){h=homeOwner();}
   else if(S.tab=='reservar'||S.tab=='explorar'){h+=pills();
-    const libres=x=>{const l=unitLen(x),n=new Date().getHours()+new Date().getMinutes()/60;return unidades(x).filter(i=>i>n&&!aprobada(x.id,hoy(),i,l)&&!pendientes(x.id,hoy(),i,l)&&!bloqueado(x.id,hoy(),i,l)).length};
+    const libres=x=>{const l=unitLen(x),n=horaLima()+new Date().getMinutes()/60;return unidades(x).filter(i=>i>n&&!aprobada(x.id,hoy(),i,l)&&!pendientes(x.id,hoy(),i,l)&&!bloqueado(x.id,hoy(),i,l)).length};
     h+=areas.length?`<div class="panel"><h2>Elige un espacio</h2><div class="meta">Revisa el horario, el uso y la tarifa, y toca Reservar.</div><div class="expl">${areas.map(x=>{const n=libres(x);const hasU=x.aforo||(x.ind&&x.ind.length);
       const r=(ic,l,v)=>`<div class="ex2-r"><span class="ex2-i">${ic}</span><span><small>${l}</small>${v}</span></div>`;
       return `<div class="ex2"><div class="ex2-t">${scene(x)}<div class="ex2-h"><b>${x.nombre}</b><span class="chp ${n?'ok':'no'}">${n?SI.li+n+(n>1?' libres hoy':' libre hoy'):SI.rv+'Sin horarios hoy'}</span></div></div>
@@ -817,8 +820,8 @@ function formArea(){
   <div class="row"><div><label>Abre</label><select id="f_desde">${Array.from({length:24},(_,h)=>`<option value="${h}" ${f.desde==h?'selected':''}>${hsel(h)}</option>`).join('')}</select></div><div><label>Cierra</label><select id="f_hasta">${Array.from({length:24},(_,h)=>`<option value="${h+1}" ${f.hasta==h+1?'selected':''}>${hsel(h+1)}</option>`).join('')}</select></div></div>
   <label>Tipo de uso</label>
   <div class="seg2"><button data-modo="bloque" class="${hora?'':'on'}">Por bloques</button><button data-modo="hora" class="${hora?'on':''}">Por hora</button></div>
-  <div class="meta" style="margin-top:6px">${hora?'El propietario elige la hora de inicio y cuántas horas necesita.':'El día se divide en bloques fijos de la misma duración. El propietario elige uno.'}</div>
-  <div class="row"><div><label>${hora?'Máximo de horas por reserva':'Duración del bloque (horas)'}</label><input type="number" id="${hora?'f_maxH':'f_dur'}" min="1" max="12" value="${hora?f.maxH:f.dur}"></div><div><label>Tarifa en soles ${hora?'por hora':'por bloque'} (0 si no tiene costo)</label><input type="number" id="f_tarifa" min="0" value="${f.tarifa}"></div></div>
+  <div class="meta" style="margin-top:6px">${hora?'El propietario elige la hora de inicio exacta y la reserva dura las horas que definas aquí.':'El día se divide en bloques fijos de la misma duración. El propietario elige uno.'}</div>
+  <div class="row"><div><label>${hora?'Horas por reserva':'Duración del bloque (horas)'}</label><input type="number" id="${hora?'f_maxH':'f_dur'}" min="1" max="12" value="${hora?f.maxH:f.dur}"></div><div><label>Tarifa en soles ${hora?'por hora':'por bloque'} (0 si no tiene costo)</label><input type="number" id="f_tarifa" min="0" value="${f.tarifa}"></div></div>
   </div>`;
   else body=`<div class="panel"><h2>Cómo usar este espacio</h2>
   <div class="meta">Los propietarios lo ven al explorar el espacio y antes de enviar su solicitud. Ya viene sugerido según el tipo de espacio. Deja marcado lo que aplica, desmarca lo que no, y cambia el texto si lo necesitas.</div>
@@ -1046,6 +1049,7 @@ const ERR={
   maximo_activas:'Tu departamento ya tiene el máximo de reservas activas.',
   muy_adelantada:'Ese día está muy lejos. Elige una fecha más cercana.',
   fecha_pasada:'Esa fecha ya pasó.',
+  hora_pasada:'Esa hora ya pasó. Elige otra.',
   fuera_de_horario:'Ese horario no está disponible.',bloque_invalido:'Ese horario no está disponible.',muchas_horas:'Ese horario no está disponible.',
   sin_permiso:'Tu cuenta no tiene permiso para hacer esto.',
   fuera_de_plazo:'Ya no se puede cancelar: pasó el plazo.',
@@ -1187,10 +1191,9 @@ function render(){
   const ov=$('#ov');if(ov)ov.onclick=ev=>{if(ev.target==ov)cl()};
   const sn=$('#sh_next');if(sn)sn.onclick=()=>{S.sheet++;S.msg='';render()};
   const sbk=$('#sh_back');if(sbk)sbk.onclick=()=>{S.sheet=Math.max(1,S.sheet-1);S.msg='';render()};
-  q('[data-s]',e=>e.onclick=()=>{S.slot=+e.dataset.s;S.horas=1;S.msg='';render()});
+  q('[data-s]',e=>e.onclick=()=>{const a=aOf(S.area);S.slot=+e.dataset.s;S.horas=a.modo=='hora'?a.maxH:1;S.msg='';render()});
   q('[data-d]',e=>e.onclick=()=>{S.fecha=e.dataset.d;S.slot=null;S.horas=1;S.msg='';S.fade=1;render()});
   {const dy=$('#days');if(dy){if(S.ds!=null)dy.scrollLeft=S.ds;const on=dy.querySelector('.on');if(on){const r=on.getBoundingClientRect(),d=dy.getBoundingClientRect();if(r.left<d.left)dy.scrollLeft-=d.left-r.left+8;else if(r.right>d.right)dy.scrollLeft+=r.right-d.right+8}}}
-  const hs=$('#horas');if(hs)hs.onchange=()=>{S.horas=+hs.value;S.msg='';render()};
   const f=$('#fecha');if(f)f.onchange=()=>{S.fecha=f.value||S.fecha;S.slot=null;S.horas=1;render()};
   const fc=$('#fcal');if(fc)fc.onchange=()=>{S.fecha=fc.value||S.fecha;render()};
   const vo=$('#voucher');if(vo)vo.onchange=()=>{const f=vo.files[0];S.vname=f?f.name:'';S.vdata='';S.vtype=f?f.type:'';const upd=()=>{if(S.vname){S.msg='';const al=document.querySelector('.sheet .sh-b .alert');if(al)al.remove()}const z=$('#vzl');if(z)z.innerHTML=vzInner();const w=$('#vz');if(w)w.classList.toggle('ok',!!S.vname)};upd();if(!f)return;
@@ -1199,8 +1202,9 @@ function render(){
       else{S.vdata=rd.result;upd()}};rd.readAsDataURL(f)};
   const en=$('#enviar');if(en)en.onclick=async()=>{
     const a=aOf(S.area);
-    const hs=a.modo=='hora'?S.horas:a.dur;const tot=precio(a,hs);
+    const hs=a.modo=='hora'?a.maxH:a.dur;const tot=precio(a,hs);
     if(aprobada(a.id,S.fecha,S.slot,hs)||pendientes(a.id,S.fecha,S.slot,hs)||bloqueado(a.id,S.fecha,S.slot,hs)){S.sheet=1;S.slot=null;S.msg='';render();toast('Ese horario ya fue tomado por otra solicitud. Elige otro.');return}
+    if(S.fecha==hoy()&&S.slot<=horaLima()){S.sheet=1;S.slot=null;S.msg='';render();toast('Esa hora ya pasó. Elige otra.');return}
     if(S.fecha>addDays(edif.antic)){S.sheet=1;S.slot=null;S.msg='';render();toast('Solo se puede reservar con hasta '+edif.antic+' días de anticipación.');return}
     if(reservas.filter(r=>r.depto==S.user.depto&&vivas(r)&&r.fecha>=hoy()).length>=edif.maxAct){S.msg='Tu departamento ya tiene '+edif.maxAct+' reservas activas, que es el máximo. Cuando se use o se cancele una, podrás pedir otra.';render();return}
     en.disabled=true;en.textContent='Enviando…';
