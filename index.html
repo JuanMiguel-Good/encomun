@@ -603,7 +603,6 @@ let nextId=100;
 const genDeptos=(p,d)=>{const l=[];for(let f=1;f<=p;f++)for(let c=1;c<=d;c++)l.push(String(f).padStart(2,'0')+String(c).padStart(2,'0'));return l};
 const normDepto=s=>{s=String(s).trim().toUpperCase().replace(/\s+/g,' ');return /^\d{3}$/.test(s)?'0'+s:s};
 let edif={nombre:'',contacto:'',deptos:[],yape:'',titular:'',banco:'',cuenta:'',antic:30,cancelH:12,maxAct:3,retenH:2};
-const horasPara=r=>(new Date(r.fecha+'T'+String(Math.floor(r.ini)).padStart(2,'0')+':'+(r.ini%1?'30':'00')+':00')-new Date())/36e5;
 const voucherDemo=(nom,total,depto)=>{const app=/^yape/i.test(nom)?['Yape','#742284']:/^plin/i.test(nom)?['Plin','#00a6b4']:['Transferencia','#1d4ed8'];
   return 'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 420"><rect width="300" height="420" fill="#fff"/><rect width="300" height="90" fill="${app[1]}"/><text x="150" y="56" font-family="Arial" font-size="28" font-weight="700" fill="#fff" text-anchor="middle">${app[0]}</text><text x="150" y="150" font-family="Arial" font-size="16" fill="#555" text-anchor="middle">Pago exitoso</text><text x="150" y="205" font-family="Arial" font-size="44" font-weight="700" fill="#111" text-anchor="middle">S/ ${total}.00</text><line x1="30" y1="240" x2="270" y2="240" stroke="#ddd"/><text x="30" y="275" font-family="Arial" font-size="13" fill="#777">Origen</text><text x="270" y="275" font-family="Arial" font-size="13" fill="#111" text-anchor="end">Depto ${depto}</text><text x="30" y="305" font-family="Arial" font-size="13" fill="#777">Operación</text><text x="270" y="305" font-family="Arial" font-size="13" fill="#111" text-anchor="end">0${Math.abs((depto*7919)%900000+100000)}</text><text x="150" y="380" font-family="Arial" font-size="11" fill="#999" text-anchor="middle">Voucher de ejemplo</text></svg>`)};
 let reservas=[];
@@ -679,7 +678,7 @@ function sheet(a){
     const dias=Array.from({length:edif.antic+1},(_,k)=>addDays(k));
     const chips=dias.map((d,k)=>{const o=new Date(d+'T12:00:00');return `<button class="dy${d==S.fecha?' on':''}" data-d="${d}" aria-pressed="${d==S.fecha}" aria-label="${fFecha(d)}"><small>${k==0?'Hoy':k==1?'Mañana':DS3[o.getDay()]}</small><b>${o.getDate()}</b><small>${MES[o.getMonth()]}</small></button>`}).join('');
     c=`${bar}${hd}<div class="days" id="days" role="group" aria-label="Elige el día">${chips}</div><div class="hlab${fd?' fd':''}">Horarios del ${fFecha(S.fecha)}</div><div class="slots ${a.modo=='hora'?'hrs':''}${fd?' fd':''}">${celdas(a)}</div>
-      <div class="legend"><span class="lg-i li">${SI.li}Libre</span><span class="lg-i rv">${SI.rv}En revisión</span><span class="lg-i oc">${SI.oc}Ocupado</span></div><div class="meta" style="margin-top:10px">Puedes reservar con hasta ${edif.antic} días de anticipación y cancelar hasta ${edif.cancelH} horas antes.</div>${xoHtml(a,S.xob)}`;
+      <div class="legend"><span class="lg-i li">${SI.li}Libre</span><span class="lg-i rv">${SI.rv}En revisión</span><span class="lg-i oc">${SI.oc}Ocupado</span></div><div class="meta" style="margin-top:10px">Puedes reservar con hasta ${edif.antic} días de anticipación y puedes cancelar una reserva mientras no hayas subido el comprobante.</div>${xoHtml(a,S.xob)}`;
     f=`<button class="btn" id="sh_next" ${S.slot==null?'disabled':''}>${S.slot==null?'Elige un horario':'Continuar · '+hh(S.slot)+' a '+hh(S.slot+hs)+(tot>0?' · '+soles(tot):'')}</button>`;
   }else if(tot>0&&st==2){
     const cp=(v)=>`<button class="btn sec cpb" data-copy="${v}">${XI.copy}Copiar</button>`;
@@ -715,13 +714,14 @@ function owner(){
 function panelOwner(){
   const u=S.user,m=reservas.filter(r=>r.depto==u.depto).sort(byFecha);
   const L=(r,acc)=>row(r)+`<div class="actions">${badge(r.estado,r)}${acc||''}</div></div>`;
-  const lk=(r,t)=>S.cx==r.id?`<div class="cfx"><b>¿Seguro que quieres cancelar ${r.estado=='aprobada'?'esta reserva':'esta solicitud'}?</b><div class="meta">El horario queda libre para otros propietarios.</div><div class="cfb"><button class="btn sec" data-canno>No, volver</button><button class="btn bad" data-cany="${r.id}">Sí, cancelar</button></div></div>`:`<button class="lkc" data-can="${r.id}">${t||'Cancelar solicitud'}</button>`;
+  const cancelable=r=>r.estado=='pendiente'&&!r.voucher;
+  const lk=(r,t)=>S.cx==r.id?`<div class="cfx"><b>¿Seguro que quieres cancelar esta solicitud?</b><div class="meta">El horario queda libre para otros propietarios.</div><div class="cfb"><button class="btn sec" data-canno>No, volver</button><button class="btn bad" data-cany="${r.id}">Sí, cancelar</button></div></div>`:`<button class="lkc" data-can="${r.id}">${t||'Cancelar solicitud'}</button>`;
   const falta=m.filter(sinComp),rev=m.filter(porAprobar),apr=m.filter(r=>r.estado=='aprobada'),otras=m.filter(r=>r.estado=='rechazada'||r.estado=='cancelada');
   const can=lk;
   let h='';
   if(falta.length)h+=`<div class="panel warnp"><h2>Falta tu comprobante (${falta.length})</h2><div class="meta" style="margin-bottom:6px">Súbelo antes de que venza para asegurar tu horario.</div>${falta.map(r=>row(r)+`<div class="vnc">${SI.rv}${venceTxt(r).replace(/^v/,'V')}</div><div class="fcx"><label class="btn" for="vf${r.id}">Subir comprobante</label><input type="file" id="vf${r.id}" data-vf="${r.id}" accept="image/*,.pdf" hidden>${lk(r)}</div></div>`).join('')}</div>`;
-  if(rev.length)h+=`<div class="panel"><h2>En revisión (${rev.length})</h2>${rev.map(r=>row(r)+`<div class="fcx"><span class="badge b-p">En revisión</span>${lk(r)}</div></div>`).join('')}</div>`;
-  if(apr.length)h+=`<div class="panel"><h2>Aprobadas (${apr.length})</h2>${apr.map(r=>row(r)+`<div class="fcx"><span class="badge b-a">Aprobada</span>${lk(r,'Cancelar reserva')}</div></div>`).join('')}</div>`;
+  if(rev.length)h+=`<div class="panel"><h2>En revisión (${rev.length})</h2><div class="meta" style="margin-bottom:6px">Para cancelar una solicitud con comprobante ya enviado, escribe a la administración.</div>${rev.map(r=>row(r)+`<div class="fcx"><span class="badge b-p">En revisión</span>${cancelable(r)?lk(r):''}</div></div>`).join('')}</div>`;
+  if(apr.length)h+=`<div class="panel"><h2>Aprobadas (${apr.length})</h2>${apr.map(r=>row(r)+`<div class="fcx"><span class="badge b-a">Aprobada</span></div></div>`).join('')}</div>`;
   if(otras.length)h+=`<div class="panel"><h2>Rechazadas y canceladas</h2>${otras.map(r=>L(r)).join('')}</div>`;
   if(!m.length)h=`<div class="panel"><div class="empty">Aún no tienes reservas. Toca Reservar para pedir tu primer espacio.</div></div>`;
   return h;
@@ -834,7 +834,7 @@ function formArea(){
   ${S.msg?`<div class="alert">${S.msg}</div>`:''}
   <div style="height:96px"></div></div>${bar}`;
 }
-function resEd(){return {datos:edif.nombre,deptos:edif.deptos.length+' departamentos',pago:[edif.yape?'Yape '+edif.yape:'',edif.banco].filter(Boolean).join(' · ')||'Sin datos de pago',reglas:edif.antic+' días de anticipación · cancelar hasta '+edif.cancelH+' h antes · máx. '+edif.maxAct+' reservas · comprobante en '+edif.retenH+' h'}}
+function resEd(){return {datos:edif.nombre,deptos:edif.deptos.length+' departamentos',pago:[edif.yape?'Yape '+edif.yape:'',edif.banco].filter(Boolean).join(' · ')||'Sin datos de pago',reglas:edif.antic+' días de anticipación · el propietario cancela solo sin comprobante · máx. '+edif.maxAct+' reservas · comprobante en '+edif.retenH+' h'}}
 function reqCard(r){const a=aOf(r.area);const cruz=aprobada(r.area,r.fecha,r.ini,r.dur,r.id),wait=sinComp(r);
       const img=r.vdata&&(r.vtype||'').startsWith('image');
       const vb=wait?`<div class="req-v"><div><b>Sin comprobante todavía</b><div class="meta">El horario está retenido (${venceTxt(r)}). Si no lo sube, se libera solo.</div></div></div>`:r.total>0?`<div class="req-v">${r.vdata?(img?`<img class="vthumb" data-vz="${r.id}" src="${r.vdata}" alt="Comprobante">`:`<button class="btn sec" data-vz="${r.id}">Abrir PDF</button>`):''}<div><b>Comprobante de pago</b><div class="meta">${r.voucher}</div>${r.vdata?'<div class="meta">Toca para ampliar y verificar el monto y la operación.</div>':''}</div></div>`:'';
@@ -1052,7 +1052,7 @@ const ERR={
   hora_pasada:'Esa hora ya pasó. Elige otra.',
   fuera_de_horario:'Ese horario no está disponible.',bloque_invalido:'Ese horario no está disponible.',muchas_horas:'Ese horario no está disponible.',
   sin_permiso:'Tu cuenta no tiene permiso para hacer esto.',
-  fuera_de_plazo:'Ya no se puede cancelar: pasó el plazo.',
+  fuera_de_plazo:'Esta reserva ya no se puede cancelar. Escribe a la administración.',
   falta_comprobante:'Esta reserva todavía no tiene comprobante.',
   estado_invalido:'Esa reserva ya cambió de estado. Se actualizó la lista.',
   no_existe:'No se encontró la reserva.',espacio_no_existe:'No se encontró el espacio.',
@@ -1341,7 +1341,7 @@ function render(){
   const pon=$('#pc_on');if(pon)pon.onclick=()=>{const u=cuentas[S.ps.d];S.pconf='';accion(async()=>{const x=await SB.from('perfiles').update({off:false}).eq('id',u.uid);if(x.error)throw x.error},'Acceso activado de nuevo.')};
   const pct=$('#pc_t');if(pct){pct.oninput=()=>{S.ptxt=pct.value;const y=$('#pc_yes');if(y)y.disabled=normDepto(pct.value)!=S.ps.d}}
   const pcy=$('#pc_yes');if(pcy)pcy.onclick=async()=>{const d=S.ps.d;if(normDepto(S.ptxt||'')!=d)return;pcy.disabled=true;try{await api('eliminar',{depto:d});await cargar();toast('Propietario eliminado.')}catch(e){toast(e.message)}cerrarP()};
-  q('[data-can]',e=>e.onclick=()=>{const r=reservas.find(x=>x.id==e.dataset.can);if(horasPara(r)<edif.cancelH){toast('Solo se puede cancelar hasta '+edif.cancelH+' horas antes.'+(edif.contacto?' Escribe a la administración al '+edif.contacto+'.':''));return}S.cx=r.id;render()});
+  q('[data-can]',e=>e.onclick=()=>{S.cx=e.dataset.can;render()});
   q('[data-canno]',e=>e.onclick=()=>{S.cx=0;render()});
   q('[data-cany]',e=>e.onclick=()=>{const r=reservas.find(x=>x.id==e.dataset.cany);S.cx=0;if(r)accion(async()=>{const x=await SB.rpc('cancelar_reserva',{p_reserva:r.uid});if(x.error)throw x.error},'Cancelada. El horario quedó libre.');else render()});
   /* editor de áreas */
