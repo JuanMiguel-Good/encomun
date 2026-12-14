@@ -4,6 +4,7 @@
   "private": true,
   "description": "EnComún: reservas de espacios comunes",
   "scripts": {
+    "build": "node build-config.js",
     "dev": "node server.js",
     "start": "node server.js"
   },
