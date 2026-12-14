@@ -41,6 +41,13 @@ fs.writeFileSync(
 
 const htmlPath = path.join(__dirname, 'index.html');
 let html = fs.readFileSync(htmlPath, 'utf8');
+const lifeB64 = fs.readFileSync(path.join(__dirname, 'public', 'Logo_ENCOMUN_life_badge.png')).toString('base64');
+const lifeRx = /const LIFE_B64='[^']*';/;
+if (!lifeRx.test(html)) {
+  console.error('No se encontró el espacio reservado para el distintivo life.');
+  process.exit(1);
+}
+html = html.replace(lifeRx, `const LIFE_B64='${lifeB64}';`);
 const inline = `"supabaseUrl":${JSON.stringify(url)},"supabaseAnonKey":${JSON.stringify(anonKey)}`;
 const rx = /<script>window\.__ENCOMUN_CONFIG__=window\.__ENCOMUN_CONFIG__\|\|\{.*?\};<\/script>/;
 if (!rx.test(html)) {
