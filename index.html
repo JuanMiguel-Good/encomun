@@ -89,13 +89,18 @@ h2{font-size:15px;margin:0 0 10px;letter-spacing:.6px;text-transform:uppercase;c
 .pst.d{color:#64748b}.copt.danger b{color:#dc2626}.copt.danger{border-color:rgba(220,38,38,.35)}
 .btn.bad[disabled]{opacity:.45;cursor:not-allowed}
 .lg-tag{margin:10px 0 0;font-size:18px;opacity:.9;max-width:420px}
-.pwd-checks{display:grid;gap:6px;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:13px}
-.pwd-check{display:flex;align-items:center;gap:8px;color:var(--mute);transition:color .2s}
-.pwd-check i{width:18px;height:18px;flex:none;border:1.5px solid currentColor;border-radius:50%;position:relative}
+.pwd-checks{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:10px;padding:8px 0;font-size:13px}
+.pwd-check{display:flex;align-items:center;gap:7px;color:var(--mute);transition:color .2s}
+.pwd-check i,.pwd-ready i{width:17px;height:17px;flex:none;border:1.5px solid currentColor;border-radius:50%;position:relative}
 .pwd-check.ok{color:var(--ok)}
-.pwd-check.ok i{background:var(--ok);border-color:var(--ok)}
-.pwd-check.ok i::after{content:'✓';position:absolute;left:3px;top:-2px;color:#fff;font-size:13px;font-weight:700}
-.pwd-tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.pwd-tools .btn{flex:1;min-width:180px}
+.pwd-check.ok i,.pwd-ready i{background:var(--ok);border-color:var(--ok)}
+.pwd-check.ok i::after,.pwd-ready i::after{content:'✓';position:absolute;left:2px;top:-2px;color:#fff;font-size:12px;font-weight:700}
+.pwd-checks.ready{display:block;padding:9px 11px;border:1px solid rgba(52,211,153,.5);border-radius:10px;background:rgba(52,211,153,.12)}
+.pwd-ready{display:flex;align-items:center;gap:7px;color:var(--ok);font-weight:600}
+.pwd-field{position:relative}.pwd-field input{padding-right:48px}.pwd-eye{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;background:none;color:var(--mute);cursor:pointer;display:grid;place-items:center}.pwd-eye svg{width:19px;height:19px}
+.pwd-generate{display:block;border:0;background:none;color:#1b5aa8;padding:7px 0;font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:left}
+[data-theme=dark] .pwd-generate{color:#9cc2f5}
+@media(max-width:420px){.pwd-checks{grid-template-columns:1fr}}
 .psum{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--bg2)}
 .pav{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#2b78cf,#1b5aa8);color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px;flex:none}
 .pin{flex:1;min-width:0}.pin b{display:block;font-size:16px}.pin small{color:var(--mute);font-size:13px}
@@ -816,10 +821,10 @@ function claveChecklist(clave,repetida){const reglas=[
   ['Incluye al menos una letra',/[A-Za-z]/.test(clave)],
   ['Incluye al menos un número',/\d/.test(clave)],
   ['Las dos contraseñas coinciden',repetida.length>0&&clave===repetida]
-];return `<div class="pwd-checks" id="c_checks" aria-live="polite">${reglas.map(([texto,ok])=>`<div class="pwd-check${ok?' ok':''}"><i aria-hidden="true"></i><span>${texto}</span></div>`).join('')}</div>`}
+],listo=reglas.every(([,ok])=>ok);return `<div class="pwd-checks${listo?' ready':''}" id="c_checks" aria-live="polite">${listo?'<div class="pwd-ready"><i aria-hidden="true"></i><span>Contraseña lista</span></div>':reglas.map(([texto,ok])=>`<div class="pwd-check${ok?' ok':''}"><i aria-hidden="true"></i><span>${texto}</span></div>`).join('')}</div>`}
 function cambio(){
   return `<div class="panel login"><h2>Crea tu contraseña</h2><div class="meta">Ingresaste con una clave temporal. Define una contraseña propia para continuar.</div>
-  <div id="cform"><label>Nueva contraseña</label><input id="c_1" type="password" value="${attrTxt(S.cp1)}" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="new-password"><div class="pwd-tools"><button class="btn sec" id="c_generate" type="button">Generar y mostrar</button><button class="btn sec" id="c_show" type="button">Mostrar</button></div><label>Repite la contraseña</label><input id="c_2" type="password" value="${attrTxt(S.cp2)}" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="new-password">${claveChecklist(S.cp1,S.cp2)}
+  <div id="cform"><label>Nueva contraseña</label><div class="pwd-field"><input id="c_1" type="password" value="${attrTxt(S.cp1)}" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="new-password"><button class="pwd-eye" id="c_show" type="button" aria-label="Mostrar contraseña" title="Mostrar contraseña">${ICO.eye}</button></div><button class="pwd-generate" id="c_generate" type="button">Generar una contraseña segura</button><label>Repite la contraseña</label><input id="c_2" type="password" value="${attrTxt(S.cp2)}" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="new-password">${claveChecklist(S.cp1,S.cp2)}
   ${S.lmsg?`<div class="alert">${S.lmsg}</div>`:''}<div style="margin-top:14px"><button class="btn" id="c_go" style="width:100%;padding:14px" type="button">Guardar y continuar</button></div></div></div>`;
 }
 function formArea(){
@@ -1269,8 +1274,8 @@ function render(){
   const actualizarChecks=()=>{const checks=$('#c_checks');if(checks)checks.outerHTML=claveChecklist(c1?c1.value:'',c2?c2.value:'')};
   if(c1)c1.oninput=()=>{S.cp1=c1.value;actualizarChecks()};
   if(c2)c2.oninput=()=>{S.cp2=c2.value;actualizarChecks()};
-  const cg=$('#c_generate');if(cg)cg.onclick=()=>{const p=generarClaveSegura();S.cp1=p;S.cp2=p;if(c1)c1.value=p;if(c2)c2.value=p;if(c1)c1.type='text';if(c2)c2.type='text';const cs=$('#c_show');if(cs)cs.textContent='Ocultar';actualizarChecks()};
-  const cs=$('#c_show');if(cs)cs.onclick=()=>{const visible=c1&&c1.type=='text';if(c1)c1.type=visible?'password':'text';if(c2)c2.type=visible?'password':'text';cs.textContent=visible?'Mostrar':'Ocultar'};
+  const cg=$('#c_generate');if(cg)cg.onclick=()=>{const p=generarClaveSegura();S.cp1=p;S.cp2=p;if(c1)c1.value=p;if(c2)c2.value=p;if(c1)c1.type='text';if(c2)c2.type='text';const cs=$('#c_show');if(cs){cs.setAttribute('aria-label','Ocultar contraseña');cs.setAttribute('title','Ocultar contraseña')}actualizarChecks()};
+  const cs=$('#c_show');if(cs)cs.onclick=()=>{const visible=c1&&c1.type=='text';if(c1)c1.type=visible?'password':'text';if(c2)c2.type=visible?'password':'text';cs.setAttribute('aria-label',visible?'Mostrar contraseña':'Ocultar contraseña');cs.setAttribute('title',visible?'Mostrar contraseña':'Ocultar contraseña')};
   const cf=$('#c_go');if(cf)cf.onclick=async()=>{const p1=$('#c_1').value.trim(),p2=$('#c_2').value.trim();S.cp1=p1;S.cp2=p2;
     const vm=validarClaveNueva(p1);if(vm){S.lmsg=vm;render();return}
     if(p1!==p2){S.lmsg='Las contraseñas no coinciden.';render();return}
