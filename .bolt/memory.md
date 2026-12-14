@@ -13,6 +13,7 @@
 
 - Flujo clave: primer ingreso crea automáticamente edificio + cuenta admin; módulos Configuración, Espacios, Propietarios, "Mi cuenta" (cambio de contraseña); reservas con lista de pendientes para administración.
 - Si la conexión con Supabase falla, la app debe mostrar un mensaje claro en pantalla, nunca quedarse en blanco.
+- Mensajes de error de formularios (ej. cambio de contraseña) deben distinguir claramente las causas reales: contraseñas que no coinciden, igual a la temporal, demasiado común/insegura, o requisitos mínimos no cumplidos; avisos en español y fáciles de entender.
 
 ## Decisions, constraints & rationale
 
@@ -23,14 +24,15 @@
 - Primer arranque automático ya no falla si todo está creado; edificio "Mi edificio" y espacio de prueba "Piscina" ya existen y pueden eliminarse.
 - Incidente "no se ve el proyecto" — evolución:
   1. Causa original: lectura de `import.meta.env` en contexto no interpretado dejaba la app en blanco. Fix aplicado: carga de configuración compatible con la vista previa de Bolt; eliminadas dependencias de rutas antiguas `/api/config` y `/api/admin`.
-  2. Diagnóstico posterior (sigue sin verse): la página ya no contiene el fallo anterior; el problema ocurre antes de abrir la página. Bolt muestra "No preview available" porque el proyecto no tiene configurada una forma de iniciar su servidor de vista previa; no llega a cargar `index.html` ni a conectarse con Supabase. Un `404` en consola pertenece al preview interno de Bolt, no a la app. La falta de publicación activa no impide la vista previa.
-  3. Plan aprobado: añadir el comando de arranque estándar de Bolt y configurar la vista previa para abrir la pantalla de ingreso; mantener la configuración pública de Supabase; no tocar base de datos, reservas, cuentas ni la función Edge desplegada. Verificar con recarga completa u otra pestaña si Bolt mantiene pantalla anterior.
+  2. Diagnóstico posterior: el problema ocurre antes de abrir la página; Bolt muestra "No preview available" por falta de comando de arranque del servidor de vista previa. Plan aprobado: añadir comando de arranque estándar y abrir la vista previa en la pantalla de ingreso; no tocar base de datos ni la Edge Function desplegada.
+- Diagnóstico de cambio de contraseña: Supabase rechaza contraseñas comunes/inseguras (ej. secuencias numéricas típicas) y la app mostraba erróneamente "igual a la temporal". Fix planeado: mapear correctamente el rechazo a mensajes diferenciados y orientar sobre contraseña segura (≥8 caracteres, letras y números, evitar secuencias) antes de enviar. Avisos amarillos de consola no son la causa. No requiere cambios en base de datos ni cuentas existentes.
 - Mantener conexión Supabase existente; no recrear base de datos ni tocar reservas.
 
 ## Open questions & assumptions
 
 - Pendiente: tras aplicar el arranque, confirmar que aparece la pantalla de ingreso, que el admin entra y se cargan "Mi edificio"/"Piscina" sin errores propios en consola.
 - Pendiente: re-desplegar la función `admin` cuando se restablezca el límite de despliegues.
+- Pendiente: verificar fix de mensajes de cambio de contraseña (aviso de contraseña insegura con clave común, guardado exitoso con clave segura, pantalla de creación desaparece, reingreso con nueva clave).
 - Pendiente: probar ciclo completo con datos reales (espacios, propietarios de prueba, reserva, aparición en pendientes).
 - Pendiente: usuario definirá datos reales del edificio, cuentas Yape, plazos y propietarios dentro de la app.
 - Supuesto: la base de datos conectada de Bolt quedó correctamente inicializada por la migración.
