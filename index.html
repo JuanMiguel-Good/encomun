@@ -1063,6 +1063,17 @@ const errTxt=e=>{const m=(e&&e.message)||String(e||'');for(const k in ERR)if(m.i
   if(/Failed to fetch|NetworkError|Load failed/i.test(m))return 'No hay conexión. Revisa tu internet e inténtalo de nuevo.';
   if(/Invalid login/i.test(m))return 'Usuario o contraseña incorrectos.';
   return 'Algo no salió bien. Inténtalo de nuevo.'};
+const validarClaveNueva=(clave,actual='')=>{
+  if(clave.length<8)return 'La nueva contraseña debe tener al menos 8 caracteres.';
+  if(!/[A-Za-z]/.test(clave)||!/\d/.test(clave))return 'Usa una contraseña con al menos una letra y un número.';
+  if(actual&&clave===actual)return 'Elige una contraseña distinta de la actual.';
+  return '';
+};
+const mensajeClaveError=e=>{const m=String(e?.message||'').toLowerCase(),c=String(e?.code||'').toLowerCase();
+  if(/different|same|old password|igual/.test(m))return 'Elige una contraseña distinta de la temporal.';
+  if(c=='weak_password'||/weak|pwned|comprom|breach|exposed|leaked|common/.test(m))return 'Esa contraseña es muy común o insegura. Usa una combinación personal de letras y números.';
+  return 'No se pudo guardar la contraseña. Inténtalo de nuevo.';
+};
 const dataUrlBlob=async d=>(await fetch(d)).blob();
 async function api(accion,datos){
   const tk=SB?(await SB.auth.getSession()).data.session:null;
@@ -1162,13 +1173,12 @@ function render(){
     if(!n)return er('Escribe el nombre que se muestra.');
     if(w&&w.replace(/\D/g,'').length<9)return er('Escribe un número de WhatsApp válido.');
     await accion(async()=>{const a=await SB.rpc('actualizar_mi_perfil',{p_nombre:n,p_wa:w});if(a.error)throw a.error;const b=await SB.from('edificios').update({contacto:w}).eq('id',EDID);if(b.error)throw b.error},'Datos de tu cuenta actualizados.')};
-  const amp=$('#am_pw');if(amp)amp.onclick=async()=>{const p0=$('#am_p0').value,p1=$('#am_p1').value,p2=$('#am_p2').value,m=$('#am_m2'),ad=S.user.rol=='admin';const er=t=>{m.textContent=t;m.classList.add('show')};
-    if(p1.length<(ad?8:6))return er('La clave nueva debe tener al menos '+(ad?8:6)+' caracteres.');
-    if(p1===p0)return er('Elige una clave distinta de la actual.');
+  const amp=$('#am_pw');if(amp)amp.onclick=async()=>{const p0=$('#am_p0').value,p1=$('#am_p1').value,p2=$('#am_p2').value,m=$('#am_m2'),er=t=>{m.textContent=t;m.classList.add('show')};
+    const vm=validarClaveNueva(p1,p0);if(vm)return er(vm);
     if(p1!==p2)return er('Las claves nuevas no coinciden.');
     let v=await SB.auth.signInWithPassword({email:ME.email,password:p0});if(v.error&&p0.toUpperCase()!==p0)v=await SB.auth.signInWithPassword({email:ME.email,password:p0.toUpperCase()});
     if(v.error)return er('La clave actual no es correcta.');
-    const u2=await SB.auth.updateUser({password:p1});if(u2.error)return er('No se pudo cambiar la clave. Inténtalo de nuevo.');
+    const u2=await SB.auth.updateUser({password:p1});if(u2.error)return er(mensajeClaveError(u2.error));
     await SB.rpc('clave_cambiada');await cargar();toast('Clave actualizada.');render()};
   q('[data-avt]',e=>e.onclick=ev=>{ev.stopPropagation();const m=$('#acm'),v=$('#avm');if(v)v.classList.remove('open');if(m){m.classList.toggle('open');document.querySelectorAll('[data-avt]').forEach(x=>x.setAttribute('aria-expanded',m.classList.contains('open')))}document.querySelectorAll('[data-bell]').forEach(x=>x.setAttribute('aria-expanded','false'))});
   q('[data-salir]',e=>e.onclick=async()=>{try{await SB.auth.signOut()}catch(_){}ME=null;reservas=[];bloqueos=[];cuentas={};areas=[];S.cs=null;S.ps=null;S.user=null;S.cambio=false;S.sheet=0;S.slot=null;S.lmsg='';S.nueva=null;S.f=null;S.tab='inicio';render()});
@@ -1241,10 +1251,10 @@ function render(){
     if(r.error){S.lmsg=/[a-zA-Z]/.test(raw)?'Usuario o contraseña incorrectos.':'Departamento o contraseña incorrectos.';render();return}
     const m=await abrirSesion(r.data.user);if(m)S.lmsg=m;render()};
   const cf=$('#c_go');if(cf)cf.onclick=async()=>{const p1=$('#c_1').value.trim(),p2=$('#c_2').value.trim();
-    if(p1.length<6){S.lmsg='La contraseña debe tener al menos 6 caracteres.';render();return}
+    const vm=validarClaveNueva(p1);if(vm){S.lmsg=vm;render();return}
     if(p1!==p2){S.lmsg='Las contraseñas no coinciden.';render();return}
     cf.disabled=true;const u2=await SB.auth.updateUser({password:p1});
-    if(u2.error){S.lmsg=/different|same/i.test(u2.error.message)?'Elige una contraseña distinta de la temporal.':'No se pudo guardar la contraseña. Inténtalo de nuevo.';render();return}
+    if(u2.error){S.lmsg=mensajeClaveError(u2.error);render();return}
     await SB.rpc('clave_cambiada');S.cambio=false;S.lmsg='';await cargar();toast('Contraseña guardada. Ya puedes reservar.');render()};
   q('.ac-h',e=>e.onclick=()=>{const s=e.closest('.ac'),k=s.dataset.ac,ab=s.classList.contains('open');
     document.querySelectorAll('.ac').forEach(x=>{x.classList.remove('open');x.querySelector('.ac-h').setAttribute('aria-expanded','false')});
