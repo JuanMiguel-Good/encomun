@@ -595,7 +595,7 @@ const IND_X={piscina:['Ducharse antes de ingresar','Menores de 12 años con un a
 const AFORO={piscina:15,parrilla:12,gimnasio:8,coworking:8,salon:40,terraza:25,jacuzzi:6,yoga:10,spinning:10,baile:15,spa:4,reuniones:8,cocina:10,juegos:10,cine:12,infantil:10,karaoke:12,biblioteca:10,tenis:4,padel:4,futbol:14,basquet:10,sauna:6,huerto:8};
 const sugInd=t=>(IND_X[t]||[]).concat(IND_BASE);
 const aforoDef=t=>AFORO[t]||10;
-const indInit=(t,saved)=>saved?saved.map(x=>({t:x,on:true})).concat(sugInd(t).filter(x=>!saved.includes(x)).map(x=>({t:x,on:false}))):sugInd(t).map(x=>({t:x,on:true}));
+const indInit=(t,saved)=>saved&&saved.length?saved.map(x=>({t:x,on:true})).concat(sugInd(t).filter(x=>!saved.includes(x)).map(x=>({t:x,on:false}))):sugInd(t).map(x=>({t:x,on:true}));
 const mk=(id,tipo,over)=>{const t=TIPOS[tipo];return Object.assign({id,tipo,nombre:t[0],desde:t[1],hasta:t[2],modo:t[3],dur:t[4],maxH:t[5],tarifa:t[6],aforo:aforoDef(tipo),ind:sugInd(tipo)},over||{})};
 const usoBlock=(x,open,sa)=>(x.aforo||(x.ind&&x.ind.length))?`<details class="ci"${open?' open':''}><summary>Cómo usar este espacio</summary>${x.aforo&&!sa?`<div class="meta">Máximo de personas: <b>${x.aforo}</b></div>`:''}${x.ind&&x.ind.length?`<ul>${x.ind.map(i=>`<li>${i}</li>`).join('')}</ul>`:''}</details>`:'';
 let areas=[];
