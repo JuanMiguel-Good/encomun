@@ -38,4 +38,15 @@ fs.writeFileSync(
   `window.__ENCOMUN_CONFIG__ = ${JSON.stringify(config, null, 2)};\n`,
   'utf8'
 );
-console.log('Configuración pública generada.');
+
+const htmlPath = path.join(__dirname, 'index.html');
+let html = fs.readFileSync(htmlPath, 'utf8');
+const inline = `"supabaseUrl":${JSON.stringify(url)},"supabaseAnonKey":${JSON.stringify(anonKey)}`;
+const rx = /<script>window\.__ENCOMUN_CONFIG__=window\.__ENCOMUN_CONFIG__\|\|\{.*?\};<\/script>/;
+if (!rx.test(html)) {
+  console.error('No se encontró el bloque de configuración en index.html.');
+  process.exit(1);
+}
+html = html.replace(rx, `<script>window.__ENCOMUN_CONFIG__=window.__ENCOMUN_CONFIG__||{${inline}};</script>`);
+fs.writeFileSync(htmlPath, html, 'utf8');
+console.log('Configuración pública generada e incluida en index.html.');
