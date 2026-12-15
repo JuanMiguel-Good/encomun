@@ -14,14 +14,14 @@
 
 - Flujo clave: módulos Configuración, Espacios, Propietarios, "Mi cuenta" (cambio de contraseña admin); reservas con lista de pendientes para administración.
 - Propietarios ingresan solo con departamento + "clave de acceso" (6 caracteres, permanente); sin pantalla de creación/cambio de contraseña para ellos. Admin mantiene usuario + contraseña fuerte.
-- Preferencia del usuario: pantallas con pocos botones; una sola acción principal y como máximo una secundaria.
+- Preferencia del usuario: pantallas con pocos botones; una sola acción principal y como máximo una secundaria. Evitar instrucciones largas en pantalla; preferir acciones directas sobre texto guía.
 - Si la conexión con Supabase falla, mostrar un mensaje claro en pantalla, nunca quedarse en blanco.
 - Parrilla de horarios: franjas pasadas del día se muestran como "Ya pasó" (estilo gris) y no son seleccionables para propietarios.
 - Ficha de espacio comunica la regla de duración en lenguaje simple (ej. "reservas de X h, en la hora que elijas").
 - En paneles de propietario donde no aplica cancelar (en revisión / aprobada), mostrar nota orientando a contactar a la administración en lugar del botón.
-- Identidad visual: imagen adjunta del logotipo moderno como ícono de la app (PWA instalable) y favicon; logotipo centrado y legible en tamaños pequeños.
-- Aviso de instalación PWA: mensaje breve "puedes descargar EnComún en tu celular", visible para admins y propietarios, con acción de instalar/añadir a pantalla de inicio, cierre descartable e instrucciones simples si el navegador no permite instalación directa; no debe cubrir botones importantes.
-- Vista previa de enlace por WhatsApp (og:image): composición apilada/vertical — imagen (edificio + logotipo) arriba de la tarjeta, debajo el título "EnComún — Reservas de espacios comunes" y descripción breve; rechazó la distribución en dos columnas. El og:image debe ser la imagen del edificio con logo, no el nuevo ícono.
+- Identidad visual: logotipo moderno como ícono de la app (PWA instalable) y favicon; logotipo centrado y legible en tamaños pequeños.
+- Descarga PWA: banner compacto dentro de la app ("Descarga EnComún en tu celular") con un único botón principal "Descargar" que lanza la instalación nativa del navegador; "X" visible que cierra el banner de forma permanente en ese dispositivo; no mostrar pasos manuales ni instrucciones largas (solo aviso breve si la instalación no está disponible); no debe cubrir botones, reservas ni información importante; visible para admins y propietarios.
+- Vista previa de enlace por WhatsApp (og:image): composición apilada/vertical — imagen (edificio + logotipo) arriba de la tarjeta, debajo el título "EnComún — Reservas de espacios comunes" y descripción breve; rechazó la distribución en dos columnas. El og:image debe ser la imagen del edificio con logo, no el ícono.
 
 ## Decisions, constraints & rationale
 
@@ -38,11 +38,12 @@
   - Administración conserva flexibilidad total: puede cancelar cualquier reserva desde el calendario y registrar reservas/bloqueos en horarios pasados.
 - Mantener conexión Supabase existente; no recrear base de datos ni tocar reservas.
 - Separación de assets: imagen del logo para ícono/favicon; imagen del edificio con logo exclusivamente para og:image de WhatsApp.
+- Aviso PWA decidido como banner clicable de descarga (no instrucciones); cierre persistente por dispositivo.
 
 ## Open questions & assumptions
 
 - Pendiente: verificar que WhatsApp muestre la imagen del edificio arriba del título/descripción al republicar `encomun.life` (puede requerir cache busting).
-- Pendiente: verificar ícono/favicon en PC y celular, y el aviso de descarga PWA (aparece, instala, se puede cerrar).
+- Pendiente: verificar ícono/favicon en PC y celular, y el banner de descarga PWA (aparece, botón "Descargar" instala, "X" lo cierra permanentemente).
 - Pendiente: probar en vista previa ingreso de propietario con clave y de admin; probar restablecer clave y que la anterior deje de servir.
 - Pendiente: ciclo completo con datos reales (espacios, propietarios de prueba, reserva, aparición en pendientes).
 - Pendiente: probar reglas: franjas "Ya pasó" no seleccionables, aviso al enviar hora vencida, duración fija en modo "Por hora", cancelación solo sin comprobante.
