@@ -881,8 +881,6 @@ function reqCard(r){const a=aOf(r.area);const cruz=aprobada(r.area,r.fecha,r.ini
       const vb=wait?`<div class="req-v"><div><b>Sin comprobante todavía</b><div class="meta">El horario está retenido (${venceTxt(r)}). Si no lo sube, se libera solo.</div></div></div>`:r.total>0?`<div class="req-v">${r.vdata?(img?`<img class="vthumb" data-vz="${r.id}" src="${r.vdata}" alt="Comprobante">`:`<button class="btn sec" data-vz="${r.id}">Abrir PDF</button>`):''}<div><b>Comprobante de pago</b><div class="meta">${r.voucher}</div>${r.vdata?'<div class="meta">Toca para ampliar y verificar el monto y la operación.</div>':''}</div></div>`:'';
       return `<div class="req"><div class="req-h"><div class="thumb">${scene(a)}</div><div>${resTxt(r)}<div class="meta">Depto ${r.depto} · ${r.nombre} · ${soles(r.total)}</div></div></div>${vb}${cruz&&!wait?`<div class="alert">Cruce: este horario se superpone con una reserva ya aprobada para el depto ${cruz.depto} (${hh(cruz.ini)} a ${hh(cruz.ini+cruz.dur)}). Solo se puede rechazar.</div>`:''}
       <div class="req-a">${wait?'':`<button class="btn" data-ok="${r.id}" ${cruz?'disabled':''}>Aprobar</button>`}<button class="btn bad" data-no="${r.id}">Rechazar</button></div></div>`}
-const CFG={edificio:{n:1,mark:ICO.bld,t:'edificio'},areas:{n:2,mark:XI.cal,t:'areas'},acc:{n:3,mark:XI.usr,t:'acc'},cal:{n:4,mark:XI.cal,t:'cal'}};
-function cfgBadge(k){const m=CFG[k],s=obSteps().find(x=>x.t==m.t),done=!!(s&&s.ok);return `<span class="cfg-badge ${done?'done':''}" aria-label="${done?'Listo':'Paso '+m.n}"><b>${done?'✓':m.n}</b>${m.mark}</span>`}
 function adminTab(){
   let h='';
   if(S.tab=='panel')return panelAdmin();
@@ -932,6 +930,8 @@ Object.assign(ICO,{gear:'<svg viewBox="0 0 24 24" width="16" height="16" fill="n
  out:I('<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/>')
 });
 ICO.okS=I('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
+const CFG={edificio:{n:1,mark:ICO.bld,t:'edificio'},areas:{n:2,mark:XI.cal,t:'areas'},acc:{n:3,mark:XI.usr,t:'acc'},cal:{n:4,mark:XI.cal,t:'cal'}};
+function cfgBadge(k){const m=CFG[k],s=obSteps().find(x=>x.t==m.t),done=!!(s&&s.ok);return `<span class="cfg-badge ${done?'done':''}" aria-label="${done?'Listo':'Paso '+m.n}"><b>${done?'✓':m.n}</b>${m.mark}</span>`}
 const MES=['ene.','feb.','mar.','abr.','may.','jun.','jul.','ago.','sept.','oct.','nov.','dic.'];
 const DS3=['dom.','lun.','mar.','mié.','jue.','vie.','sáb.'];
 const fFecha=f=>{const d=new Date(f+'T12:00:00');return DS3[d.getDay()]+' '+d.getDate()+' '+MES[d.getMonth()]+(d.getFullYear()!=new Date().getFullYear()?' '+d.getFullYear():'')};
