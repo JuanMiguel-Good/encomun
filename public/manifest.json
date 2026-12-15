@@ -1,0 +1,25 @@
+{
+  "name": "EnComún — Reservas de espacios comunes",
+  "short_name": "EnComún",
+  "description": "Reserva los espacios comunes de tu edificio desde tu celular.",
+  "lang": "es-PE",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f1f5fb",
+  "theme_color": "#1b5aa8",
+  "icons": [
+    {
+      "src": "/favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
