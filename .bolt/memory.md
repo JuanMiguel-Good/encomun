@@ -21,14 +21,9 @@
 - Propietario sin cancelación en reservas en revisión/aprobadas: nota para contactar a administración.
 - Logotipo moderno como ícono PWA y favicon; og:image de WhatsApp: imagen del edificio con logo (composición vertical), no el ícono.
 - Banner PWA compacto: botón "Descargar" (instalación nativa), "X" que cierra permanentemente por dispositivo; visible para admins y propietarios.
-- Onboarding de 4 pasos (tarjeta activa + siguientes): paso 1 "Datos del edificio y administrador" con zona "Datos del edificio" desplegada; guardado con feedback ("Guardando…" → "Datos guardados" → "Siguiente…"); avance automático al completar.
+- Onboarding de 4 pasos (tarjeta activa + siguientes); guardado con feedback ("Guardando…" → "Datos guardados" → "Siguiente…"); avance automático al completar.
 - Orden de Configuración = orden del onboarding: 1) Datos edificio/admin, 2) Espacios, 3) Propietarios, 4) Reglas de reserva.
-- Plan aprobado (aún no implementado): unificar visualmente onboarding y engranaje de Configuración para que se sientan como dos entradas al mismo recorrido:
-  - Identidad visual común: mismo ícono, color y número por paso; mismos nombres y estilo de títulos/textos; onboarding conserva sus imágenes.
-  - Cada tarjeta del onboarding lleva a la sección exacta del engranaje, con la zona correcta desplegada.
-  - Mismo progreso y estados coherentes en ambos ("Pendiente" / "En proceso" / "Listo"); mismos avisos resumidos al faltar datos.
-  - El engranaje funciona como acceso permanente a la misma guía, con referencia para volver a ella desde Configuración.
-  - Verificar orden y coincidencia de colores/íconos/estados en móvil y PC.
+- **Implementado**: unificación visual onboarding ↔ engranaje de Configuración. Mismo número, ícono, color y estado por paso en pestañas, secciones y calendario (paso 4 mostrado como "Primera reserva"); onboarding conserva sus imágenes, solo se redujeron textos repetidos; compilación validada.
 
 ## Decisions, constraints & rationale
 
@@ -47,8 +42,8 @@
 ## Open questions & assumptions
 
 - ¿El correo obligatorio del administrador en onboarding es el mismo del inicio de sesión?
-- Pendiente de verificación: og:image de WhatsApp al republicar (posible cache busting); ícono/favicon y banner PWA en PC y celular.
-- Pendiente de pruebas: ingreso con clave de propietario y admin, restablecer clave; ciclo completo con datos reales; reglas ("Ya pasó", duración fija, cancelación solo sin comprobante); onboarding desde edificio sin configurar en móvil y PC; tras implementar: coincidencia visual onboarding ↔ Configuración.
+- Pendiente de verificación: coincidencia visual onboarding ↔ Configuración (números, íconos, colores, estados) en móvil y PC tras la implementación; og:image de WhatsApp al republicar (posible cache busting); ícono/favicon y banner PWA en PC y celular.
+- Pendiente de pruebas: ingreso con clave de propietario y admin, restablecer clave; ciclo completo con datos reales; reglas ("Ya pasó", duración fija, cancelación solo sin comprobante); onboarding desde edificio sin configurar en móvil y PC.
 - Pendiente (ofrecido): eliminar campo obsoleto "Cancelar hasta (h antes)".
 - Usuario definirá datos reales (edificio, Yape, plazos, propietarios) dentro de la app.
 - Supuesto: la base de datos de Bolt quedó inicializada por la migración.
