@@ -930,8 +930,6 @@ Object.assign(ICO,{gear:'<svg viewBox="0 0 24 24" width="16" height="16" fill="n
  out:I('<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/>')
 });
 ICO.okS=I('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
-const CFG={edificio:{n:1,mark:ICO.bld,t:'edificio'},areas:{n:2,mark:XI.cal,t:'areas'},acc:{n:3,mark:XI.usr,t:'acc'},cal:{n:4,mark:XI.cal,t:'cal'}};
-function cfgBadge(k){const m=CFG[k],s=obSteps().find(x=>x.t==m.t),done=!!(s&&s.ok);return `<span class="cfg-badge ${done?'done':''}" aria-label="${done?'Listo':'Paso '+m.n}"><b>${done?'✓':m.n}</b>${m.mark}</span>`}
 const MES=['ene.','feb.','mar.','abr.','may.','jun.','jul.','ago.','sept.','oct.','nov.','dic.'];
 const DS3=['dom.','lun.','mar.','mié.','jue.','vie.','sáb.'];
 const fFecha=f=>{const d=new Date(f+'T12:00:00');return DS3[d.getDay()]+' '+d.getDate()+' '+MES[d.getMonth()]+(d.getFullYear()!=new Date().getFullYear()?' '+d.getFullYear():'')};
@@ -939,6 +937,8 @@ const _s=p=>'<svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColo
 const SI={li:_s('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),rv:_s('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),oc:_s('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>')};
 const _x=p=>'<svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
 const XI={copy:_x('<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 012-2h9"/>'),up:_x('<path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M5 19h14"/>'),pdf:_x('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M9.5 13h5M9.5 17h5"/>'),clock:_x('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),tag:_x('<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>'),blk:_x('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'),usr:_x('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 5a3.5 3.5 0 010 6.5M18 14.3c2 .7 3.5 2.6 3.5 5.7"/>'),cal:_x('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'),chk:_x('<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M14.5 9.5H17M14.5 15.5H17"/>')};
+const CFG={edificio:{n:1,mark:ICO.bld,t:'edificio'},areas:{n:2,mark:XI.cal,t:'areas'},acc:{n:3,mark:XI.usr,t:'acc'},cal:{n:4,mark:XI.cal,t:'cal'}};
+function cfgBadge(k){const m=CFG[k],s=obSteps().find(x=>x.t==m.t),done=!!(s&&s.ok);return `<span class="cfg-badge ${done?'done':''}" aria-label="${done?'Listo':'Paso '+m.n}"><b>${done?'✓':m.n}</b>${m.mark}</span>`}
 const fLarga=f=>{const p=f.split('-');return +p[2]+' '+MES[+p[1]-1]};
 const nPend=()=>reservas.filter(porAprobar).length;
 function avisos(){const u=S.user,L=[],pl=(n,a,b)=>n+' '+(n==1?a:b);
