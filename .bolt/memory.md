@@ -14,16 +14,17 @@
 
 - Módulos: Configuración, Espacios, Propietarios, "Mi cuenta"; reservas con lista de pendientes para administración.
 - Propietarios ingresan solo con departamento + "clave de acceso" (6 caracteres, permanente); sin pantallas de contraseña para ellos.
-- Preferencia fuerte del usuario: pantallas poco cargadas — una sola acción principal, máximo una secundaria; texto descriptivo mínimo (una frase corta); evitar información repetida; avisos resumidos ("Faltan 3 datos") en vez de listas largas; tarjetas con alto visual uniforme y títulos cortos; revisar densidad en móvil y espacio vacío en PC.
+- Preferencia fuerte del usuario: pantallas poco cargadas — una sola acción principal, máximo una secundaria; texto descriptivo mínimo; avisos resumidos ("Faltan 3 datos"); tarjetas con alto visual uniforme y títulos cortos; revisar densidad en móvil y espacio vacío en PC.
 - Si la conexión con Supabase falla, mensaje claro en pantalla, nunca blanco.
 - Parrilla: franjas pasadas del día en gris como "Ya pasó", no seleccionables para propietarios.
 - Ficha de espacio comunica duración en lenguaje simple ("reservas de X h, en la hora que elijas").
 - Propietario sin cancelación en reservas en revisión/aprobadas: nota para contactar a administración.
 - Logotipo moderno como ícono PWA y favicon; og:image de WhatsApp: imagen del edificio con logo (composición vertical), no el ícono.
 - Banner PWA compacto: botón "Descargar" (instalación nativa), "X" que cierra permanentemente por dispositivo; visible para admins y propietarios.
-- Onboarding de 4 pasos (tarjeta activa + siguientes); guardado con feedback ("Guardando…" → "Datos guardados" → "Siguiente…"); avance automático al completar.
-- Orden de Configuración = orden del onboarding: 1) Datos edificio/admin, 2) Espacios, 3) Propietarios, 4) Reglas de reserva.
-- **Implementado**: unificación visual onboarding ↔ engranaje de Configuración. Mismo número, ícono, color y estado por paso en pestañas, secciones y calendario (paso 4 mostrado como "Primera reserva"); onboarding conserva sus imágenes, solo se redujeron textos repetidos; compilación validada.
+- Onboarding de 4 pasos; guardado con feedback ("Guardando…" → "Datos guardados" → "Siguiente…"); avance automático al completar.
+- Orden de Configuración = orden del onboarding: 1) Datos edificio/admin, 2) Espacios, 3) Propietarios, 4) Reglas de reserva ("Primera reserva" en calendario).
+- **Implementado**: unificación visual onboarding ↔ Configuración: mismo número, ícono a color pleno, color y estado por paso en pestañas, secciones, panel de Espacios y calendario; onboarding conserva imágenes, solo se redujeron textos repetidos.
+- **Implementado**: el engranaje de Configuración (único acceso, en el footer) abre el primer paso incompleto siguiendo el orden del onboarding (Edificio → Espacios → Propietarios → calendario para primera reserva); si todo está completo, abre Edificio con sección de datos desplegada.
 
 ## Decisions, constraints & rationale
 
@@ -42,8 +43,8 @@
 ## Open questions & assumptions
 
 - ¿El correo obligatorio del administrador en onboarding es el mismo del inicio de sesión?
-- Pendiente de verificación: coincidencia visual onboarding ↔ Configuración (números, íconos, colores, estados) en móvil y PC tras la implementación; og:image de WhatsApp al republicar (posible cache busting); ícono/favicon y banner PWA en PC y celular.
-- Pendiente de pruebas: ingreso con clave de propietario y admin, restablecer clave; ciclo completo con datos reales; reglas ("Ya pasó", duración fija, cancelación solo sin comprobante); onboarding desde edificio sin configurar en móvil y PC.
+- Pendiente de verificación en móvil y PC: badges de Configuración con íconos visibles; engranaje abriendo el primer paso incompleto (incluido caso "solo falta primera reserva" → calendario); og:image de WhatsApp al republicar (posible cache busting); ícono/favicon y banner PWA.
+- Pendiente de pruebas: ingreso con clave de propietario y admin, restablecer clave; ciclo completo con datos reales; reglas ("Ya pasó", duración fija, cancelación solo sin comprobante); onboarding desde edificio sin configurar.
 - Pendiente (ofrecido): eliminar campo obsoleto "Cancelar hasta (h antes)".
 - Usuario definirá datos reales (edificio, Yape, plazos, propietarios) dentro de la app.
 - Supuesto: la base de datos de Bolt quedó inicializada por la migración.
